@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LernApp — Ökologie · F2A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#f5f3ee;--bg2:#eceae3;--card:#ffffff;--border:#ddd9d0;
+  --text:#1a1814;--text2:#6b6760;--text3:#9c9891;
+  --green:#2d6a4f;--green-bg:#d8f3dc;--red:#b5153b;--red-bg:#fde8ee;
+  --blue:#1d4e89;--blue-bg:#dbeafe;--amber:#92400e;--amber-bg:#fef3c7;
+  --purple:#5b21b6;--purple-bg:#ede9fe;--accent:#2d6a4f;--accent-bg:#d8f3dc;
+  --shadow:0 2px 12px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.12);
+  --radius:12px;--radius-sm:8px;--sidebar-w:260px;
+  --transition:0.22s cubic-bezier(0.4,0,0.2,1);
+}
+[data-dark]{
+  --bg:#13121a;--bg2:#1c1b25;--card:#22212e;--border:#2e2d3d;
+  --text:#f0eeea;--text2:#c8c5d0;--text3:#8a8798;
+  --green-bg:#0d2e1a;--red-bg:#2a0d17;--blue-bg:#0d1f35;
+  --amber-bg:#2a1a00;--purple-bg:#1a0d35;--accent-bg:#0d2e1a;
+  --shadow:0 2px 12px rgba(0,0,0,0.3);--shadow-lg:0 8px 32px rgba(0,0,0,0.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition)}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+input{font-family:inherit}
+a{color:inherit;text-decoration:none}
+#app{display:flex;min-height:100vh}
+#sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform var(--transition)}
+#main-wrap{margin-left:var(--sidebar-w);flex:1;min-height:100vh;transition:margin var(--transition);display:flex;flex-direction:column}
+body.sidebar-collapsed #sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+body.sidebar-collapsed #main-wrap{margin-left:0}
+#sidebar-collapse-btn{position:absolute;right:-17px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--card);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:101;box-shadow:var(--shadow);transition:background var(--transition)}
+#sidebar-collapse-btn:hover{background:var(--bg2);box-shadow:var(--shadow-lg)}
+#sidebar-collapse-btn svg{width:15px;height:15px;stroke:var(--text2);transition:transform var(--transition)}
+body.sidebar-collapsed #sidebar-collapse-btn svg{transform:rotate(180deg)}
+.sidebar-logo{padding:20px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar-logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-logo-mark svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
+.sidebar-logo-text{font-family:'Lora',serif;font-size:1.05rem;font-weight:600;line-height:1.2}
+.sidebar-logo-sub{font-size:0.68rem;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase}
+.sidebar-nav{flex:1;overflow-y:auto;padding:10px 0}
+.sidebar-section-label{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);font-weight:600;padding:10px 18px 4px}
+.sidebar-item{display:flex;align-items:center;gap:9px;padding:8px 18px;font-size:0.84rem;color:var(--text2);cursor:pointer;transition:background var(--transition),color var(--transition);position:relative}
+.sidebar-item:hover,.sidebar-item.active{background:var(--bg);color:var(--text)}
+.sidebar-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:0 2px 2px 0}
+.sidebar-item-icon{width:16px;height:16px;stroke:currentColor;flex-shrink:0}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border);display:flex;gap:8px}
+.sidebar-footer-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:var(--radius-sm);background:var(--bg);color:var(--text2);font-size:0.78rem;transition:background var(--transition)}
+.sidebar-footer-btn:hover{background:var(--bg2);color:var(--text)}
+.sidebar-footer-btn svg{width:14px;height:14px;stroke:currentColor}
+#topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:90}
+.topbar-toggle{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);background:var(--bg);color:var(--text2);transition:background var(--transition)}
+.topbar-toggle:hover{background:var(--bg2);color:var(--text)}
+.topbar-toggle svg{width:18px;height:18px;stroke:currentColor}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text3)}
+.breadcrumb .sep{color:var(--text3)}
+.breadcrumb .current{color:var(--text);font-weight:500}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hub-back-topbar{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--radius-sm);background:var(--bg);border:1.5px solid var(--border);color:var(--text2);font-size:0.8rem;font-weight:500;transition:all var(--transition);white-space:nowrap}
+.hub-back-topbar:hover{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.hub-back-topbar svg{width:13px;height:13px;stroke:currentColor;flex-shrink:0}
+.dark-toggle{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text2);transition:background var(--transition)}
+.dark-toggle:hover{background:var(--bg2);color:var(--text)}
+.dark-toggle svg{width:17px;height:17px;stroke:currentColor}
+#content{flex:1;padding:32px 36px;max-width:1100px;margin:0 auto;width:100%}
+.page{display:none}
+.page.active{display:block;animation:fadeUp 0.3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.landing-hero{text-align:center;padding:48px 0 40px}
+.landing-eyebrow{display:inline-block;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);background:var(--accent-bg);padding:4px 14px;border-radius:99px;margin-bottom:16px;font-weight:600}
+.landing-title{font-family:'Lora',serif;font-size:clamp(2rem,4vw,3rem);font-weight:600;line-height:1.15;margin-bottom:12px}
+.landing-title em{font-style:italic;color:var(--accent)}
+.landing-subtitle{font-size:1rem;color:var(--text2);max-width:540px;margin:0 auto 36px;line-height:1.65}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:36px;overflow:hidden}
+.stat-item{padding:20px;text-align:center;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'Lora',serif;font-size:1.8rem;font-weight:600;color:var(--accent)}
+.stat-label{font-size:0.72rem;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:32px}
+.mode-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:24px 20px;cursor:pointer;transition:border-color var(--transition),box-shadow var(--transition),transform var(--transition);position:relative;overflow:hidden;text-align:left}
+.mode-card:hover{border-color:var(--accent);box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.mode-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:1.3rem;background:var(--accent-bg)}
+.mode-label{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:4px;color:var(--text3)}
+.mode-name{font-family:'Lora',serif;font-size:1.15rem;font-weight:600;margin-bottom:6px}
+.mode-desc{font-size:0.81rem;color:var(--text2);line-height:1.55}
+.mode-badge{position:absolute;top:14px;right:14px;font-size:0.65rem;font-weight:600;padding:3px 8px;border-radius:99px;letter-spacing:0.05em}
+.badge-new{background:var(--green-bg);color:var(--green)}
+.badge-hot{background:var(--red-bg);color:var(--red)}
+.section-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.section-title{font-family:'Lora',serif;font-size:1.6rem;font-weight:600}
+.section-title small{display:block;font-family:'DM Sans',sans-serif;font-size:0.78rem;color:var(--text3);font-weight:400;margin-top:2px}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:0.82rem;font-weight:500;transition:all var(--transition);cursor:pointer;border:1.5px solid transparent}
+.btn-secondary{background:var(--bg);color:var(--text2);border-color:var(--border)}
+.btn-secondary:hover{background:var(--bg2);color:var(--text)}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-accent:hover{opacity:0.88}
+.btn svg{width:14px;height:14px;stroke:currentColor}
+.progress-bar-wrap{background:var(--bg2);border-radius:99px;height:5px;overflow:hidden;margin-bottom:6px}
+.progress-bar-fill{height:100%;background:var(--accent);border-radius:99px;transition:width 0.4s ease}
+.progress-label{font-size:0.72rem;color:var(--text3);display:flex;justify-content:space-between;margin-bottom:16px}
+.crash-slide-wrap{max-width:620px;margin:0 auto}
+.crash-slide{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:32px 28px;min-height:300px;display:flex;flex-direction:column;gap:16px;animation:fadeUp 0.25s ease}
+.crash-slide-eyebrow{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.crash-slide-title{font-family:'Lora',serif;font-size:1.4rem;font-weight:600;line-height:1.3}
+.crash-slide-body{font-size:0.88rem;color:var(--text2);line-height:1.75;flex:1}
+.crash-slide-body ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.crash-slide-body ul li{display:flex;align-items:flex-start;gap:8px}
+.crash-slide-body ul li::before{content:'→';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px}
+.crash-slide-body strong{color:var(--text)}
+.crash-nav{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:12px}
+.crash-nav-counter{font-size:0.8rem;color:var(--text3);font-family:'DM Mono',monospace}
+.crash-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
+.crash-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background var(--transition),transform var(--transition);cursor:pointer}
+.crash-dot.active{background:var(--accent);transform:scale(1.3)}
+.crash-dot.done{background:var(--blue)}
+.summary-grid{display:grid;gap:16px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.topic-card-header{padding:16px 20px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background var(--transition)}
+.topic-card-header:hover{background:var(--bg)}
+.topic-emoji{font-size:1.1rem;width:32px;text-align:center;flex-shrink:0}
+.topic-card-title{font-weight:600;font-size:0.95rem;flex:1}
+.topic-card-meta{font-size:0.72rem;color:var(--text3);flex-shrink:0}
+.topic-card-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--transition);cursor:pointer}
+.topic-card-check svg{width:12px;height:12px;stroke:transparent;transition:stroke var(--transition)}
+.topic-card.checked .topic-card-check{background:var(--accent);border-color:var(--accent)}
+.topic-card.checked .topic-card-check svg{stroke:#fff}
+.topic-card-chevron{width:16px;height:16px;stroke:var(--text3);transition:transform var(--transition);flex-shrink:0}
+.topic-card.open .topic-card-chevron{transform:rotate(180deg)}
+.topic-card-body{display:none;padding:0 20px 18px;border-top:1px solid var(--border)}
+.topic-card.open .topic-card-body{display:block;animation:fadeUp 0.2s ease}
+.topic-card-body p{font-size:0.88rem;color:var(--text2);line-height:1.7;margin-top:14px}
+.topic-card-body p+p{margin-top:8px}
+.info-box{border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:0.83rem;line-height:1.6}
+.info-box.green{background:var(--green-bg);border-left:3px solid var(--green);color:var(--green)}
+.info-box.red{background:var(--red-bg);border-left:3px solid var(--red);color:var(--red)}
+.info-box.blue{background:var(--blue-bg);border-left:3px solid var(--blue);color:var(--blue)}
+.info-box.amber{background:var(--amber-bg);border-left:3px solid var(--amber);color:var(--amber)}
+.info-box.purple{background:var(--purple-bg);border-left:3px solid var(--purple);color:var(--purple)}
+.info-box.accent{background:var(--accent-bg);border-left:3px solid var(--accent);color:var(--accent)}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{display:inline-block;font-size:0.72rem;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--bg2);color:var(--text2)}
+.tag.green{background:var(--green-bg);color:var(--green)}.tag.red{background:var(--red-bg);color:var(--red)}.tag.blue{background:var(--blue-bg);color:var(--blue)}.tag.amber{background:var(--amber-bg);color:var(--amber)}.tag.purple{background:var(--purple-bg);color:var(--purple)}
+.example-block{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:0.83rem;line-height:1.6;color:var(--text2)}
+.example-block strong{font-style:normal;color:var(--text);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mini-table{width:100%;border-collapse:collapse;font-size:0.82rem;margin-top:12px}
+.mini-table th{text-align:left;padding:8px 10px;background:var(--bg2);font-weight:600;font-size:0.75rem;color:var(--text2)}
+.mini-table td{padding:8px 10px;border-top:1px solid var(--border);color:var(--text2);line-height:1.5}
+.mini-table tr:last-child td{border-bottom:1px solid var(--border)}
+.flashcard-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:12px 0}
+.flashcard-counter{font-size:0.8rem;color:var(--text3)}
+.flashcard{width:100%;max-width:520px;height:240px;perspective:1000px;cursor:pointer}
+.flashcard-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1)}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;inset:0;border-radius:var(--radius);border:2px solid var(--border);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;backface-visibility:hidden;box-shadow:var(--shadow)}
+.flashcard-back{transform:rotateY(180deg);background:var(--accent-bg);border-color:var(--accent)}
+.fc-label{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;font-weight:600}
+.flashcard-back .fc-label{color:var(--accent)}
+.fc-term{font-family:'Lora',serif;font-size:1.3rem;font-weight:600;text-align:center;line-height:1.3;color:var(--text)}
+.fc-def{font-size:0.84rem;color:var(--text2);text-align:center;line-height:1.65}
+.fc-hint{font-size:0.72rem;color:var(--text3);margin-top:10px}
+.confidence-row{display:flex;gap:8px;margin-top:4px}
+.conf-btn{padding:10px 24px;border-radius:var(--radius-sm);font-size:0.82rem;font-weight:600;border:1.5px solid;transition:all var(--transition)}
+.conf-btn.again{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.conf-btn.good{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.conf-btn:hover{filter:brightness(0.9);transform:translateY(-1px)}
+.fc-status-row{display:flex;gap:16px;font-size:0.75rem;color:var(--text3)}
+.fc-status-item{display:flex;align-items:center;gap:4px}
+.fc-status-dot{width:8px;height:8px;border-radius:50%}
+.dot-red{background:var(--red)}.dot-green{background:var(--green)}
+.fc-done-screen{text-align:center;padding:48px 32px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)}
+.fc-done-screen h3{font-family:'Lora',serif;font-size:1.4rem;margin-bottom:8px}
+.fc-done-screen p{color:var(--text2);font-size:0.88rem;margin-bottom:20px}
+.matching-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.matching-col-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);font-weight:600;margin-bottom:8px}
+.match-item{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:0.83rem;cursor:grab;user-select:none;transition:all var(--transition);line-height:1.4;color:var(--text)}
+.match-item:active{cursor:grabbing}
+.match-item.dragging{opacity:0.4;border-style:dashed}
+.drop-zone{background:var(--bg2);border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:0.83rem;color:var(--text3);min-height:48px;transition:all var(--transition);position:relative}
+.drop-zone.drag-over{border-color:var(--accent);background:var(--accent-bg)}
+.drop-zone.filled{background:var(--card);border-style:solid;border-color:var(--accent);color:var(--text)}
+.drop-zone .placed-label{font-size:0.68rem;color:var(--accent);font-weight:600;display:block;margin-bottom:2px}
+.drop-zone .remove-placement{position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:0.65rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-weight:700}
+.matching-actions{display:flex;gap:8px;margin-top:14px}
+.match-result{font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)}
+.fitb-block{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:10px;font-size:0.88rem;line-height:2}
+.fitb-input{border:none;border-bottom:2px solid var(--border);background:transparent;font-family:inherit;font-size:0.88rem;padding:2px 6px;min-width:130px;color:var(--text);outline:none;transition:border-color var(--transition)}
+.fitb-input:focus{border-color:var(--accent)}
+.fitb-input.correct{border-color:var(--green);color:var(--green)}
+.fitb-input.wrong{border-color:var(--red);color:var(--red)}
+.quiz-diff-select{display:flex;gap:6px;flex-wrap:wrap}
+.diff-btn{padding:7px 16px;border-radius:99px;font-size:0.78rem;font-weight:600;border:1.5px solid var(--border);background:var(--bg);color:var(--text2);transition:all var(--transition)}
+.diff-btn.active-easy{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.diff-btn.active-medium{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.diff-btn.active-hard{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 22px 16px}
+.quiz-q-number{font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);font-weight:600;margin-bottom:8px}
+.quiz-q-text{font-size:0.97rem;font-weight:500;line-height:1.55;color:var(--text);margin-bottom:16px}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);cursor:pointer;transition:all var(--transition);font-size:0.86rem;line-height:1.45;text-align:left;color:var(--text)}
+.quiz-option:hover{border-color:var(--accent);background:var(--accent-bg)}
+.quiz-option.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.quiz-option.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.quiz-option.reveal-correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.quiz-option.selected-exam{border-color:var(--accent);background:var(--accent-bg);color:var(--text)}
+.quiz-opt-letter{width:22px;height:22px;border-radius:50%;background:var(--bg2);font-size:0.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border);color:var(--text2)}
+.quiz-option.correct .quiz-opt-letter,.quiz-option.reveal-correct .quiz-opt-letter{background:var(--green);color:#fff;border-color:var(--green)}
+.quiz-option.wrong .quiz-opt-letter{background:var(--red);color:#fff;border-color:var(--red)}
+.quiz-explain{font-size:0.8rem;color:var(--text2);margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);display:none}
+.quiz-explain.visible{display:block}
+.quiz-result{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center}
+.quiz-score-ring{width:110px;height:110px;border-radius:50%;margin:0 auto 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:5px solid var(--border)}
+.quiz-score-ring.good{border-color:var(--green);background:var(--green-bg)}
+.quiz-score-ring.ok{border-color:#f59e0b;background:var(--amber-bg)}
+.quiz-score-ring.low{border-color:var(--red);background:var(--red-bg)}
+.quiz-score-num{font-family:'Lora',serif;font-size:2rem;font-weight:600;color:var(--text)}
+.quiz-score-label{font-size:0.7rem;color:var(--text3)}
+.quiz-result-grade{font-size:1.5rem;font-family:'Lora',serif;font-weight:600;margin:8px 0 4px;color:var(--text)}
+.quiz-result-sub{font-size:0.85rem;color:var(--text2);margin-bottom:20px}
+.history-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.history-item{display:flex;align-items:center;gap:10px;background:var(--bg);padding:10px 14px;border-radius:var(--radius-sm);font-size:0.8rem;color:var(--text2)}
+.history-score-pill{padding:3px 10px;border-radius:99px;font-weight:600;font-size:0.72rem}
+.history-score-pill.good{background:var(--green-bg);color:var(--green)}
+.history-score-pill.ok{background:var(--amber-bg);color:var(--amber)}
+.history-score-pill.low{background:var(--red-bg);color:var(--red)}
+.exam-setup{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;text-align:center}
+.exam-setup h2{font-family:'Lora',serif;font-size:1.4rem;margin-bottom:8px;color:var(--text)}
+.exam-setup p{font-size:0.85rem;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.exam-meta{display:flex;justify-content:center;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.exam-meta-item{text-align:center}
+.exam-meta-val{font-size:1.4rem;font-family:'Lora',serif;font-weight:600;color:var(--text)}
+.exam-meta-label{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em}
+.exam-timer{font-family:'DM Mono',monospace;font-size:2.5rem;font-weight:500;display:block;text-align:center;color:var(--accent)}
+.exam-timer.urgent{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.exam-correction-list{display:flex;flex-direction:column;gap:12px;margin-top:20px;text-align:left}
+.exam-correction-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.exam-correction-item.correct-item{border-color:var(--green)}
+.exam-correction-item.wrong-item{border-color:var(--red)}
+.correction-q-text{font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:8px}
+.correction-your{font-size:0.8rem;padding:6px 10px;border-radius:var(--radius-sm);margin-bottom:4px}
+.correction-your.was-correct{background:var(--green-bg);color:var(--green)}
+.correction-your.was-wrong{background:var(--red-bg);color:var(--red)}
+.correction-answer{font-size:0.8rem;color:var(--green);background:var(--green-bg);padding:6px 10px;border-radius:var(--radius-sm);margin-bottom:6px}
+.correction-explain{font-size:0.78rem;color:var(--text2);font-style:italic}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+.glossary-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:box-shadow var(--transition)}
+.glossary-card:hover{box-shadow:var(--shadow)}
+.glossary-term{font-weight:600;font-size:0.92rem;margin-bottom:4px;color:var(--text)}
+.glossary-def{font-size:0.81rem;color:var(--text2);line-height:1.55}
+.glossary-tag{display:inline-block;font-size:0.65rem;font-weight:600;padding:2px 7px;border-radius:99px;margin-top:6px;text-transform:uppercase;letter-spacing:0.05em}
+#btt{position:fixed;bottom:24px;right:24px;width:42px;height:42px;border-radius:50%;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity var(--transition);z-index:200}
+#btt.visible{opacity:1;pointer-events:all}
+#btt svg{width:18px;height:18px;stroke:currentColor}
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+.empty-state{text-align:center;padding:32px;color:var(--text3);font-size:0.85rem}
+blockquote{border-left:3px solid var(--accent);padding:10px 16px;margin:12px 0;background:var(--accent-bg);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:0.85rem;color:var(--text2)}
+@media(max-width:768px){
+  #sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+  body.sidebar-mobile-open #sidebar{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  #main-wrap{margin-left:0!important}
+  #content{padding:20px 16px}
+  .mode-grid{grid-template-columns:1fr 1fr}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .matching-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  #sidebar-collapse-btn{display:none}
+}
+@media(max-width:480px){.mode-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<aside id="sidebar">
+  <button id="sidebar-collapse-btn" onclick="toggleSidebar()">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 8c-2 2-2 6 0 8"/><path d="M12 8c2 2 2 6 0 8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    </div>
+    <div>
+      <div class="sidebar-logo-text">Ökologie</div>
+      <div class="sidebar-logo-sub">F2A · Ginw Prüfung</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Modi</div>
+    <div class="sidebar-item active" data-nav="landing" onclick="showPage('landing',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Startseite
+    </div>
+    <div class="sidebar-item" data-nav="crash" onclick="showPage('crash',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Crash Course
+    </div>
+    <div class="sidebar-item" data-nav="standard" onclick="showPage('standard',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Standard
+    </div>
+    <div class="sidebar-item" data-nav="full" onclick="showPage('full',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Vollständig
+    </div>
+    <div class="sidebar-section-label">Übungen</div>
+    <div class="sidebar-item" data-nav="flashcards" onclick="showPage('flashcards',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Karteikarten
+    </div>
+    <div class="sidebar-item" data-nav="matching" onclick="showPage('matching',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg>Zuordnung
+    </div>
+    <div class="sidebar-item" data-nav="fitb" onclick="showPage('fitb',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="3" y1="8" x2="21" y2="8"/><line x1="3" y1="16" x2="12" y2="16"/></svg>Lückentext
+    </div>
+    <div class="sidebar-item" data-nav="quiz" onclick="showPage('quiz',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Quiz
+    </div>
+    <div class="sidebar-item" data-nav="exam" onclick="showPage('exam',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Prüfungssimulation
+    </div>
+    <div class="sidebar-section-label">Referenz</div>
+    <div class="sidebar-item" data-nav="glossary" onclick="showPage('glossary',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Glossar
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="sidebar-footer-btn" onclick="toggleDark()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Dark Mode
+    </button>
+  </div>
+</aside>
+
+<div id="main-wrap">
+  <header id="topbar">
+    <button class="topbar-toggle" onclick="toggleSidebarMobile()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="breadcrumb">
+      <span style="color:var(--text2)">Ökologie F2A</span><span class="sep">/</span>
+      <span class="current" id="breadcrumb-current">Startseite</span>
+    </div>
+    <div class="topbar-right">
+      <a href="https://geniiiiiiiiiiiiiiiiiiiiiiii.github.io/lernapp/" class="hub-back-topbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>LernHub</span>
+      </a>
+      <button class="dark-toggle" onclick="toggleDark()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="content">
+
+    <!-- LANDING -->
+    <section class="page active" id="page-landing">
+      <div class="landing-hero">
+        <div class="landing-eyebrow">Ökologie — F2A · Ginw</div>
+        <h1 class="landing-title">Ökosysteme, Kreisläufe<br/>&amp; <em>Biodiversität</em></h1>
+        <p class="landing-subtitle">Biotop, Biozönose, Trophiestufen, Toleranzkurve, Stickstoffkreislauf, Konkurrenz, ökologische Nische und mehr — alles kompakt für die Prüfung.</p>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-item"><div class="stat-num">9</div><div class="stat-label">Crash-Karten</div></div>
+        <div class="stat-item"><div class="stat-num">22</div><div class="stat-label">Karteikarten</div></div>
+        <div class="stat-item"><div class="stat-num">45</div><div class="stat-label">Quizfragen</div></div>
+        <div class="stat-item"><div class="stat-num">30</div><div class="stat-label">Fachbegriffe</div></div>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="showPage('crash',null)"><div class="mode-icon">⚡</div><div class="mode-label">Modus 1</div><div class="mode-name">Crash Course</div><div class="mode-desc">9 Karten durch alle Themen. Ziel: Note ~4.0</div><span class="mode-badge badge-hot">Schnell</span></div>
+        <div class="mode-card" onclick="showPage('standard',null)"><div class="mode-icon">📄</div><div class="mode-label">Modus 2</div><div class="mode-name">Standard</div><div class="mode-desc">Strukturierter Überblick mit Tabellen. Ziel: ~5.0</div></div>
+        <div class="mode-card" onclick="showPage('full',null)"><div class="mode-icon">📚</div><div class="mode-label">Modus 3</div><div class="mode-name">Vollständig</div><div class="mode-desc">Alle Details, Zusammenhänge, Beispiele. Ziel: 6.0</div><span class="mode-badge badge-new">Komplett</span></div>
+        <div class="mode-card" onclick="showPage('quiz',null)"><div class="mode-icon">❓</div><div class="mode-label">Modus 4</div><div class="mode-name">Quiz</div><div class="mode-desc">Ökologie-Fragen, drei Schwierigkeitsstufen.</div></div>
+        <div class="mode-card" onclick="showPage('exam',null)"><div class="mode-icon">🕐</div><div class="mode-label">Modus 5</div><div class="mode-name">Prüfungssimulation</div><div class="mode-desc">Zeitlimit, gemischt, Korrektur am Schluss.</div><span class="mode-badge badge-new">Neu</span></div>
+      </div>
+      <hr class="divider"/>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:0.8rem;color:var(--text3);">Direkt zu:</span>
+        <button class="btn btn-secondary" onclick="showPage('flashcards',null)">🃏 Karteikarten</button>
+        <button class="btn btn-secondary" onclick="showPage('matching',null)">🔗 Zuordnung</button>
+        <button class="btn btn-secondary" onclick="showPage('fitb',null)">✏️ Lückentext</button>
+        <button class="btn btn-secondary" onclick="showPage('glossary',null)">📖 Glossar</button>
+      </div>
+    </section>
+
+    <!-- CRASH -->
+    <section class="page" id="page-crash">
+      <div class="section-header"><div class="section-title">⚡ Crash Course<small>9 Karten — das Wichtigste für Note ~4.0</small></div></div>
+      <div class="crash-slide-wrap">
+        <div class="crash-dots" id="crash-dots"></div>
+        <div style="height:16px"></div>
+        <div id="crash-slide-container"></div>
+        <div class="crash-nav">
+          <button class="btn btn-secondary" id="crash-prev-btn" onclick="crashPrev()">← Zurück</button>
+          <span class="crash-nav-counter"><span id="crash-cur">1</span> / <span id="crash-total-slides">9</span></span>
+          <button class="btn btn-accent" id="crash-next-btn" onclick="crashNext()">Weiter →</button>
+        </div>
+        <div style="text-align:center;margin-top:16px">
+          <button class="btn btn-secondary" style="font-size:0.75rem" onclick="showPage('quiz',null)">Direkt zum Quiz →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDARD -->
+    <section class="page" id="page-standard">
+      <div class="section-header"><div class="section-title">📄 Standard Zusammenfassung<small>Überblick mit Tabellen — Ziel Note ~5.0</small></div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%" id="standard-prog"></div></div>
+      <div class="progress-label"><span>Abgehakte Themen</span><span id="standard-prog-txt">0 / 0</span></div>
+      <div class="summary-grid" id="standard-grid"></div>
+    </section>
+
+    <!-- FULL -->
+    <section class="page" id="page-full">
+      <div class="section-header"><div class="section-title">📚 Vollständige Zusammenfassung<small>Alles im Detail — Ziel Note 6.0</small></div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%" id="full-prog"></div></div>
+      <div class="progress-label"><span>Abgehakte Themen</span><span id="full-prog-txt">0 / 0</span></div>
+      <div class="summary-grid" id="full-grid"></div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section class="page" id="page-flashcards">
+      <div class="section-header">
+        <div class="section-title">🃏 Karteikarten<small>Kannst du es oder nicht?</small></div>
+        <div class="section-actions"><button class="btn btn-secondary" onclick="initFlashcards()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>Neu mischen</button></div>
+      </div>
+      <div id="fc-main-wrap">
+        <div class="flashcard-wrap">
+          <div class="fc-status-row">
+            <span class="fc-status-item"><span class="fc-status-dot dot-green"></span><span id="fc-count-good">0</span> gelernt</span>
+            <span class="fc-status-item"><span class="fc-status-dot dot-red"></span><span id="fc-remaining">0</span> verbleibend</span>
+          </div>
+          <div class="flashcard-counter"><span id="fc-current">1</span> / <span id="fc-total">0</span></div>
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="flashcard-inner">
+              <div class="flashcard-face fc-front"><div class="fc-label">Begriff</div><div class="fc-term" id="fc-term">–</div><div class="fc-hint">Klicken zum Umdrehen</div></div>
+              <div class="flashcard-face flashcard-back"><div class="fc-label">Erklärung</div><div class="fc-def" id="fc-def">–</div></div>
+            </div>
+          </div>
+          <div class="confidence-row" id="conf-row" style="display:none">
+            <button class="conf-btn again" onclick="rateCard('again')">🔁 Nochmals</button>
+            <button class="conf-btn good" onclick="rateCard('good')">✅ Weiss ich</button>
+          </div>
+          <div style="margin-top:8px"><button class="btn btn-secondary" style="font-size:0.78rem;padding:6px 14px" onclick="flipCard()">Umdrehen</button></div>
+        </div>
+      </div>
+      <div id="fc-done-wrap" style="display:none">
+        <div class="fc-done-screen"><div style="font-size:2.5rem;margin-bottom:12px">🎉</div><h3>Alle Karten gelernt!</h3><p>Bereit für den Quiz!</p><button class="btn btn-accent" onclick="initFlashcards()">Von vorne beginnen</button></div>
+      </div>
+    </section>
+
+    <!-- MATCHING -->
+    <section class="page" id="page-matching">
+      <div class="section-header">
+        <div class="section-title">🔗 Zuordnung<small>Begriffe &amp; Definitionen — Ziehen &amp; Ablegen</small></div>
+        <div class="section-actions"><button class="btn btn-accent" onclick="checkMatching()">✓ Überprüfen</button><button class="btn btn-secondary" onclick="resetMatching()">↺ Neu</button></div>
+      </div>
+      <div id="matching-result" class="match-result" style="display:none"></div>
+      <div class="matching-grid">
+        <div><div class="matching-col-label">Begriffe (ziehen)</div><div id="match-terms" style="display:flex;flex-direction:column;gap:8px"></div></div>
+        <div><div class="matching-col-label">Definitionen (ablegen)</div><div id="match-defs" style="display:flex;flex-direction:column;gap:8px"></div></div>
+      </div>
+      <div class="matching-actions"><button class="btn btn-accent" onclick="checkMatching()">✓ Prüfen</button><button class="btn btn-secondary" onclick="resetMatching()">↺ Neu starten</button></div>
+    </section>
+
+    <!-- LÜCKENTEXT -->
+    <section class="page" id="page-fitb">
+      <div class="section-header">
+        <div class="section-title">✏️ Lückentext<small>Füll die Lücken aus!</small></div>
+        <div class="section-actions">
+          <button class="btn btn-accent" onclick="checkFitb()">✓ Überprüfen</button>
+          <button class="btn btn-secondary" onclick="showFitbAnswers()">👁 Lösung</button>
+          <button class="btn btn-secondary" onclick="resetFitb()">↺ Reset</button>
+        </div>
+      </div>
+      <div id="fitb-container"></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="page" id="page-quiz">
+      <div class="section-header"><div class="section-title">❓ Quiz<small>Fragen zufällig gemischt — 3 Schwierigkeitsstufen</small></div></div>
+      <div id="quiz-setup">
+        <div style="margin-bottom:16px">
+          <div style="font-size:0.8rem;color:var(--text3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Schwierigkeit:</div>
+          <div class="quiz-diff-select">
+            <button class="diff-btn active-easy" onclick="setDifficulty('easy',this)">🟢 Leicht (~4.0)</button>
+            <button class="diff-btn" onclick="setDifficulty('medium',this)">🔵 Mittel (~5.0)</button>
+            <button class="diff-btn" onclick="setDifficulty('hard',this)">🔴 Schwer (~6.0)</button>
+          </div>
+        </div>
+        <button class="btn btn-accent" onclick="startQuiz()" style="margin-bottom:20px">Quiz starten →</button>
+        <div style="font-size:0.8rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Letzte Ergebnisse</div>
+        <div class="history-list" id="history-list"><div class="empty-state">Noch keine Versuche.</div></div>
+      </div>
+      <div id="quiz-run" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div style="font-size:0.8rem;color:var(--text3)">Frage <span id="q-num">1</span> von <span id="q-total">0</span></div>
+          <button class="btn btn-secondary" onclick="abortQuiz()" style="font-size:0.75rem;padding:5px 12px">Abbrechen</button>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quiz-prog-bar" style="width:0%"></div></div>
+        <div style="margin-bottom:16px"></div>
+        <div class="quiz-q">
+          <div class="quiz-q-number" id="q-label"></div>
+          <div class="quiz-q-text" id="q-text"></div>
+          <div class="quiz-options" id="q-options"></div>
+          <div class="quiz-explain" id="q-explain"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px">
+          <button class="btn btn-accent" id="quiz-next-btn" onclick="nextQuestion()" style="display:none">Nächste Frage →</button>
+        </div>
+      </div>
+      <div id="quiz-result" style="display:none">
+        <div class="quiz-result">
+          <div class="quiz-score-ring" id="result-ring"><div class="quiz-score-num" id="result-score"></div><div class="quiz-score-label">Richtig</div></div>
+          <div class="quiz-result-grade" id="result-grade"></div>
+          <div class="quiz-result-sub" id="result-sub"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-accent" onclick="startQuiz()">Nochmal</button>
+            <button class="btn btn-secondary" onclick="showQuizSetup()">Schwierigkeit ändern</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXAM -->
+    <section class="page" id="page-exam">
+      <div class="section-header"><div class="section-title">🕐 Prüfungssimulation<small>Kein Feedback während — Korrektur erst am Schluss</small></div></div>
+      <div id="exam-setup-view">
+        <div class="exam-setup">
+          <h2>Bereit für die Simulation?</h2>
+          <p>Gemischte Fragen aus allen Schwierigkeitsstufen. Kein Feedback während der Prüfung — erst am Schluss vollständige Korrektur.</p>
+          <div class="exam-meta">
+            <div class="exam-meta-item"><div class="exam-meta-val">15</div><div class="exam-meta-label">Aufgaben</div></div>
+            <div class="exam-meta-item"><div class="exam-meta-val">15</div><div class="exam-meta-label">Minuten</div></div>
+            <div class="exam-meta-item"><div class="exam-meta-val">1–6</div><div class="exam-meta-label">Notenskala</div></div>
+          </div>
+          <button class="btn btn-accent" onclick="startExam()">Simulation starten →</button>
+        </div>
+      </div>
+      <div id="exam-run-view" style="display:none">
+        <div style="text-align:center;margin-bottom:16px">
+          <span class="exam-timer" id="exam-timer">15:00</span>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:4px">Aufgabe <span id="exam-q-num">1</span> von <span id="exam-q-total">15</span></div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="exam-prog-bar" style="width:0%"></div></div>
+        <div style="margin:14px 0"></div>
+        <div class="quiz-q">
+          <div class="quiz-q-number" id="exam-q-label"></div>
+          <div class="quiz-q-text" id="exam-q-text"></div>
+          <div id="exam-q-options" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div style="margin-top:14px;text-align:right">
+          <button class="btn btn-accent" id="exam-next-btn" onclick="nextExamQuestion()" style="display:none">Weiter →</button>
+        </div>
+      </div>
+      <div id="exam-result-view" style="display:none">
+        <div class="quiz-result" style="margin-bottom:24px">
+          <div class="quiz-score-ring" id="exam-result-ring"><div class="quiz-score-num" id="exam-result-score"></div><div class="quiz-score-label">Richtig</div></div>
+          <div class="quiz-result-grade" id="exam-result-grade"></div>
+          <div class="quiz-result-sub" id="exam-result-sub"></div>
+          <button class="btn btn-accent" onclick="resetExam()">Nochmal versuchen</button>
+        </div>
+        <div style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;margin-bottom:12px">📋 Vollständige Korrektur</div>
+        <div class="exam-correction-list" id="exam-correction-list"></div>
+      </div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section class="page" id="page-glossary">
+      <div class="section-header">
+        <div class="section-title">📖 Glossar<small>Alle Ökologie-Fachbegriffe erklärt</small></div>
+        <div class="section-actions"><input type="text" id="glossary-search" placeholder="Begriff suchen…" oninput="filterGlossary(this.value)" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:0.82rem;outline:none;width:180px"/></div>
+      </div>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg></button>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CONTENT DATA — Ökologie F2A
+// ═══════════════════════════════════════════════════
+
+const crashSlides = [
+  {
+    eyebrow:'Grundbegriffe Ökologie',
+    title:'Biotop, Biozönose & Ökosystem',
+    bullets:[
+      '<strong>Biotop</strong> = Lebensraum mit unbelebten Faktoren (Wasser, Boden, Temperatur, Licht)',
+      '<strong>Biozönose</strong> = alle Lebewesen, die in einem Biotop zusammenleben',
+      '<strong>Ökosystem</strong> = Biotop + Biozönose (Lebensraum + alle Beziehungen)',
+      '<strong>Population</strong> = alle Individuen einer Art in einem Gebiet zur gleichen Zeit',
+      'Beispiel See: Biotop = Wasser/Boden/Licht · Biozönose = Fische, Algen, Frösche, Bakterien'
+    ]
+  },
+  {
+    eyebrow:'Umweltfaktoren',
+    title:'Abiotische & Biotische Faktoren',
+    bullets:[
+      '<strong>Abiotische Faktoren</strong> = unbelebte Umwelteinflüsse: Temperatur, Licht, Wasser, Boden, pH-Wert, Salzgehalt, Wind',
+      '<strong>Biotische Faktoren</strong> = Einflüsse durch Lebewesen: Nahrung, Konkurrenz, Räuber, Parasiten, Krankheitserreger',
+      '<strong>RGT-Regel:</strong> +10°C → chemische Reaktionen 2–3× schneller',
+      '<strong>Wechselwarm</strong> (Reptilien, Fische): Körpertemperatur = Umgebungstemperatur',
+      '<strong>Gleichwarm</strong> (Vögel, Säuger): konstante Körpertemperatur, viel Energie nötig'
+    ]
+  },
+  {
+    eyebrow:'Toleranzkurve',
+    title:'Toleranz, Optimum & Präferenzbereich',
+    bullets:[
+      '<strong>Minimum/Maximum</strong> = Grenzen, ausserhalb davon stirbt der Organismus',
+      '<strong>Optimum</strong> = bester Wert für Wachstum und Fortpflanzung',
+      '<strong>Präferenzbereich</strong> = bevorzugter Bereich rund um das Optimum',
+      '<strong>Pessimum</strong> = Überleben möglich, aber schlechte Entwicklung',
+      '<strong>Euryök</strong> = grosse Toleranz (anpassungsfähig) · <strong>Stenök</strong> = kleine Toleranz (empfindlich)'
+    ]
+  },
+  {
+    eyebrow:'Trophiestufen & Energiefluss',
+    title:'Nahrungskette & Energieverlust',
+    bullets:[
+      '<strong>Produzenten:</strong> Pflanzen, Algen → Fotosynthese → organische Stoffe',
+      '<strong>Primärkonsumenten:</strong> Pflanzenfresser (Hase, Insekten)',
+      '<strong>Sekundärkonsumenten:</strong> Fleischfresser (Fuchs, Frosch)',
+      '<strong>Destruenten:</strong> Pilze, Bakterien → bauen tote Materie ab, Nährstoffe zurück in Boden',
+      'Nur ~<strong>10%</strong> der Energie gelangen zur nächsten Stufe → deshalb weniger Räuber als Pflanzenfresser'
+    ]
+  },
+  {
+    eyebrow:'Konkurrenz & ökologische Nische',
+    title:'Konkurrenz, Nische & Beziehungen',
+    bullets:[
+      '<strong>Intraspezifisch</strong> = Konkurrenz innerhalb einer Art (z.B. Hirsche kämpfen)',
+      '<strong>Interspezifisch</strong> = Konkurrenz zwischen Arten (z.B. zwei Vogelarten, gleiche Samen)',
+      '<strong>Konkurrenzausschlussprinzip:</strong> zwei Arten mit gleicher Nische können nicht dauerhaft koexistieren',
+      '<strong>Fundamentalnische</strong> = ohne Konkurrenz möglich · <strong>Realnische</strong> = tatsächlich bewohnt (kleiner!)',
+      '<strong>Symbiose</strong> (beide +) · <strong>Parasitismus</strong> (einer +, einer –) · <strong>Räuber-Beute</strong> (Fuchs/Maus)'
+    ]
+  },
+  {
+    eyebrow:'Biodiversität',
+    title:'Arten- & Ökosystemvielfalt',
+    bullets:[
+      '<strong>Genetische Vielfalt:</strong> Unterschiede innerhalb einer Art (z.B. Apfelsorten)',
+      '<strong>Artenvielfalt:</strong> viele verschiedene Arten in einem Gebiet',
+      '<strong>Ökosystemvielfalt:</strong> verschiedene Lebensräume (Wald, See, Moor)',
+      '<strong>Simpson-Index:</strong> misst Artenvielfalt unter Berücksichtigung von Anzahl und Häufigkeit',
+      'Hohe Biodiversität = widerstandsfähigere, stabilere Ökosysteme'
+    ]
+  },
+  {
+    eyebrow:'Kohlenstoffkreislauf',
+    title:'C-Kreislauf: Fotosynthese & Atmung',
+    bullets:[
+      '<strong>Fotosynthese (Assimilation):</strong> Pflanzen nehmen CO₂ auf → Zucker + O₂',
+      '<strong>Zellatmung (Dissimilation):</strong> Lebewesen verbrennen Zucker → CO₂ + H₂O + Energie',
+      '<strong>CO₂-Speicher:</strong> Wälder, Böden, Ozeane, fossile Brennstoffe',
+      '<strong>Menschlicher Einfluss:</strong> Verbrennung fossiler Brennstoffe + Rodung → mehr CO₂',
+      '<strong>Treibhauseffekt:</strong> CO₂ hält Wärme zurück → globale Erwärmung'
+    ]
+  },
+  {
+    eyebrow:'Stickstoffkreislauf',
+    title:'N-Kreislauf: Fixierung bis Denitrifikation',
+    bullets:[
+      '<strong>Fixierung:</strong> Bakterien machen Luftstickstoff (N₂) nutzbar → Ammonium',
+      '<strong>Nitrifikation:</strong> Ammonium → Nitrit → Nitrat (durch Bakterien)',
+      '<strong>Assimilation:</strong> Pflanzen nehmen Nitrat auf → Proteine, DNA, Chlorophyll',
+      '<strong>Ammonifikation:</strong> Zersetzer bauen totes Material ab → Ammonium',
+      '<strong>Denitrifikation:</strong> Bakterien machen Nitrat wieder zu N₂ (Luftstickstoff)'
+    ]
+  },
+  {
+    eyebrow:'Mensch & Ökosystem',
+    title:'Ökosystem-Dienstleistungen & Einflüsse',
+    bullets:[
+      '<strong>Ökosystem-Dienstleistungen:</strong> Bestäubung, Trinkwasser, CO₂-Speicherung, Hochwasserschutz, Nahrung',
+      '<strong>Landwirtschaft:</strong> Bodenverdichtung durch Maschinen, Pestizide töten Nützlinge',
+      '<strong>Kleine Bäche:</strong> empfindlich für Schadstoffe → Revitalisierung: Kurven, Bepflanzung, Kies',
+      '<strong>Biodiversität fördern:</strong> Blumenwiesen, Hecken, Teiche, alte Bäume, weniger Pestizide',
+      '<strong>Stickstoffmangel:</strong> gelbe Blätter, langsames Wachstum → Stickstoff nötig für Proteine, DNA'
+    ]
+  }
+];
+
+const standardCards = [
+  {
+    emoji:'🌿', title:'Grundbegriffe: Biotop, Biozönose, Ökosystem', meta:'~3 Min.',
+    bodyHtml:`<table class="mini-table">
+      <tr><th>Begriff</th><th>Definition</th><th>Beispiel (See)</th></tr>
+      <tr><td><strong>Biotop</strong></td><td>Lebensraum mit abiotischen Faktoren</td><td>Wasser, Boden, Licht, Temperatur</td></tr>
+      <tr><td><strong>Biozönose</strong></td><td>Alle Lebewesen im Biotop</td><td>Fische, Algen, Frösche, Bakterien</td></tr>
+      <tr><td><strong>Ökosystem</strong></td><td>Biotop + Biozönose</td><td>Der gesamte See mit allem Leben</td></tr>
+      <tr><td><strong>Population</strong></td><td>Alle Individuen einer Art in einem Gebiet</td><td>Alle Hechte im See</td></tr>
+    </table>
+    <div class="info-box accent">💡 Merkhilfe: Ö<strong>kO</strong>system = <strong>O</strong>rt (Biotop) + <strong>O</strong>rganismen (Biozönose)</div>`
+  },
+  {
+    emoji:'🌡️', title:'Umweltfaktoren & RGT-Regel', meta:'~3 Min.',
+    bodyHtml:`<div class="two-col">
+      <div class="info-box blue"><strong>Abiotische Faktoren</strong><br/>Unbelebt: Temperatur, Licht, Wasser, Boden, pH-Wert, Salzgehalt, Wind</div>
+      <div class="info-box green"><strong>Biotische Faktoren</strong><br/>Belebt: Nahrung, Konkurrenz, Räuber, Parasiten, Krankheitserreger</div>
+    </div>
+    <div class="info-box amber">🌡️ <strong>RGT-Regel:</strong> Pro +10°C steigen chemische Reaktionsraten um das 2–3-Fache. Relevant für wechselwarme Tiere: Eidechse in Sonne → schneller Stoffwechsel.</div>
+    <div class="two-col">
+      <div class="info-box red"><strong>Wechselwarm</strong><br/>Reptilien, Fische, Amphibien<br/>Körpertemp. = Umgebung<br/>Bei Kälte: träge, Winterstarre</div>
+      <div class="info-box accent"><strong>Gleichwarm</strong><br/>Vögel, Säugetiere<br/>Konstante Körpertemp.<br/>Viel Nahrung nötig, aber immer aktiv</div>
+    </div>`
+  },
+  {
+    emoji:'📈', title:'Toleranzkurve', meta:'~3 Min.',
+    bodyHtml:`<p>Die Toleranzkurve zeigt, wie gut ein Organismus einen Umweltfaktor (z.B. Temperatur) verträgt.</p>
+    <table class="mini-table">
+      <tr><th>Begriff</th><th>Bedeutung</th></tr>
+      <tr><td><strong>Minimum / Maximum</strong></td><td>Grenzen — darunter/darüber stirbt der Organismus</td></tr>
+      <tr><td><strong>Optimum</strong></td><td>Bester Wert für Wachstum und Fortpflanzung</td></tr>
+      <tr><td><strong>Präferenzbereich</strong></td><td>Bevorzugter Bereich rund um das Optimum</td></tr>
+      <tr><td><strong>Pessimum</strong></td><td>Überleben möglich, schlechte Entwicklung</td></tr>
+    </table>
+    <div class="two-col">
+      <div class="info-box green"><strong>Euryök</strong><br/>Grosse Toleranzbreite<br/>Anpassungsfähig, oft häufig</div>
+      <div class="info-box red"><strong>Stenök</strong><br/>Kleine Toleranzbreite<br/>Empfindlich, oft selten</div>
+    </div>`
+  },
+  {
+    emoji:'🌾', title:'Trophiestufen & Energiefluss', meta:'~4 Min.',
+    bodyHtml:`<table class="mini-table">
+      <tr><th>Stufe</th><th>Name</th><th>Beispiele</th><th>Funktion</th></tr>
+      <tr><td>1</td><td><strong>Produzenten</strong></td><td>Pflanzen, Algen</td><td>Fotosynthese → organische Stoffe</td></tr>
+      <tr><td>2</td><td><strong>Primärkonsumenten</strong></td><td>Hase, Reh, Insekten</td><td>Pflanzenfresser</td></tr>
+      <tr><td>3</td><td><strong>Sekundärkonsumenten</strong></td><td>Fuchs, Frosch</td><td>Fleischfresser</td></tr>
+      <tr><td>4</td><td><strong>Tertiärkonsumenten</strong></td><td>Adler, Hai</td><td>Spitzenräuber</td></tr>
+      <tr><td>–</td><td><strong>Destruenten</strong></td><td>Pilze, Bakterien, Regenwürmer</td><td>Totes abbauen, Nährstoffe recyceln</td></tr>
+    </table>
+    <div class="info-box amber">⚡ <strong>10%-Regel:</strong> Nur ~10% der Energie einer Trophiestufe gelangen zur nächsten. 90% gehen als Wärme, Bewegung, Atmung verloren.</div>`
+  },
+  {
+    emoji:'🦊', title:'Konkurrenz & ökologische Nische', meta:'~4 Min.',
+    bodyHtml:`<div class="two-col">
+      <div class="info-box blue"><strong>Intraspezifisch</strong><br/>Innerhalb einer Art<br/>Bsp: Hirsche kämpfen um Weibchen</div>
+      <div class="info-box amber"><strong>Interspezifisch</strong><br/>Zwischen verschiedenen Arten<br/>Bsp: Zwei Vogelarten, gleiche Samen</div>
+    </div>
+    <div class="info-box red">⚠️ <strong>Konkurrenzausschlussprinzip:</strong> Zwei Arten mit identischer ökologischer Nische können nicht dauerhaft am selben Ort koexistieren — eine verdrängt die andere.</div>
+    <div class="two-col">
+      <div class="info-box purple"><strong>Fundamentalnische</strong><br/>Bereich ohne Konkurrenz theoretisch möglich</div>
+      <div class="info-box accent"><strong>Realnische</strong><br/>Tatsächlich bewohnter Bereich (immer kleiner!)</div>
+    </div>`
+  },
+  {
+    emoji:'🤝', title:'Arten-Beziehungen', meta:'~2 Min.',
+    bodyHtml:`<table class="mini-table">
+      <tr><th>Beziehung</th><th>Art 1</th><th>Art 2</th><th>Beispiel</th></tr>
+      <tr><td><strong>Symbiose</strong></td><td>+ profitiert</td><td>+ profitiert</td><td>Biene ↔ Blume: Nektar + Bestäubung</td></tr>
+      <tr><td><strong>Parasitismus</strong></td><td>+ profitiert</td><td>– geschädigt</td><td>Zecke saugt Blut des Wirtes</td></tr>
+      <tr><td><strong>Räuber-Beute</strong></td><td>+ Räuber frisst</td><td>– Beute stirbt</td><td>Fuchs frisst Maus</td></tr>
+      <tr><td><strong>Konkurrenz</strong></td><td>– benachteiligt</td><td>– benachteiligt</td><td>Zwei Arten um gleiche Ressource</td></tr>
+    </table>`
+  },
+  {
+    emoji:'🌍', title:'Biodiversität & Ökosystem-Dienstleistungen', meta:'~3 Min.',
+    bodyHtml:`<div class="info-box green">✅ <strong>Drei Ebenen der Biodiversität:</strong><br/>1. <strong>Genetische Vielfalt</strong> — Unterschiede innerhalb einer Art<br/>2. <strong>Artenvielfalt</strong> — viele verschiedene Arten<br/>3. <strong>Ökosystemvielfalt</strong> — verschiedene Lebensräume</div>
+    <p><strong>Ökosystem-Dienstleistungen</strong> (Natur arbeitet für uns):</p>
+    <div class="tag-row"><span class="tag green">Bestäubung</span><span class="tag blue">Trinkwasser</span><span class="tag green">CO₂-Speicherung</span><span class="tag blue">Hochwasserschutz</span><span class="tag green">Nahrung</span><span class="tag">Holz</span></div>
+    <div class="info-box amber">⚠️ <strong>Biodiversität fördern:</strong> Blumenwiesen, Hecken, Teiche, alte Bäume stehen lassen, Pestizide reduzieren.</div>`
+  },
+  {
+    emoji:'♻️', title:'Kohlenstoff- & Stickstoffkreislauf', meta:'~4 Min.',
+    bodyHtml:`<div class="two-col">
+      <div class="info-box blue"><strong>Kohlenstoffkreislauf</strong><br/>Fotosynthese: CO₂ + H₂O → Zucker + O₂<br/>Atmung: Zucker + O₂ → CO₂ + H₂O<br/>Speicher: Wälder, Ozeane, fossile Brennstoffe<br/>Mensch → mehr CO₂ → Treibhauseffekt</div>
+      <div class="info-box accent"><strong>Stickstoffkreislauf</strong><br/>Fixierung: N₂ → Ammonium (Bakterien)<br/>Nitrifikation: NH₄⁺ → NO₃⁻<br/>Assimilation: Pflanzen nehmen NO₃⁻ auf<br/>Ammonifikation: totes Material → NH₄⁺<br/>Denitrifikation: NO₃⁻ → N₂</div>
+    </div>
+    <div class="info-box amber">🌱 Stickstoff braucht der Körper für: <strong>Proteine, DNA, Chlorophyll, Wachstum</strong>. Mangel → gelbe Blätter, langsames Wachstum.</div>`
+  }
+];
+
+const fullCards = [
+  {
+    emoji:'🌿', title:'Grundbegriffe Ökologie (detailliert)', meta:'~4 Min.',
+    bodyHtml:`<p>Die Ökologie (griech. «oikos» = Haus, «logos» = Lehre) ist die Wissenschaft von den Wechselbeziehungen zwischen Lebewesen und ihrer Umwelt.</p>
+    <div class="info-box blue"><strong>Biotop</strong><br/>Definierter Lebensraum mit seinen <em>abiotischen</em> (unbelebten) Umweltfaktoren. Das «Haus» der Lebewesen.<br/>Beispiele: Ein See, ein Wald, eine Wiese, ein Teich, ein Totholzstamm. Auch kleinste Räume (Moosbüschel, Morsche Rinde) können Biotope sein.</div>
+    <div class="info-box green"><strong>Biozönose</strong><br/>Die Gemeinschaft aller Lebewesen, die in einem Biotop zur gleichen Zeit leben und miteinander in Beziehung stehen. Einschliesslich aller Mikroorganismen!<br/>Beispiel See: Fische, Wasserpflanzen, Algen, Frösche, Insektenlarven, Krebse, Bakterien, Pilze.</div>
+    <div class="info-box accent"><strong>Ökosystem = Biotop + Biozönose</strong><br/>Das vollständige System aus Lebensraum und allen Beziehungen zwischen den Lebewesen und ihrer Umwelt. Ökosysteme sind offen — Energie und Materie fliessen hinein und hinaus.</div>
+    <div class="info-box purple"><strong>Population</strong><br/>Alle Individuen <em>einer Art</em> in einem definierten Gebiet zur gleichen Zeit. Populationen können wachsen, schrumpfen oder aussterben — abhängig von Ressourcen, Konkurrenz und Umweltbedingungen.</div>
+    <div class="example-block"><strong>Beispiel: Gartenteich als Ökosystem</strong>Biotop: Wasser, Schlamm, Sonneneinstrahlung, Temperatur.<br/>Biozönose: Wasserlinsen, Froschlaich, Wasserflöhe, Libellen, Goldfische, Algen, Bakterien.<br/>Ökosystem: alles zusammen mit ihren gegenseitigen Abhängigkeiten.</div>`
+  },
+  {
+    emoji:'🌡️', title:'Umweltfaktoren, RGT-Regel & Wechselwarm/Gleichwarm', meta:'~6 Min.',
+    bodyHtml:`<p>Umweltfaktoren beeinflussen Überleben, Wachstum und Fortpflanzung von Lebewesen. Sie werden in abiotische und biotische Faktoren unterteilt.</p>
+    <table class="mini-table">
+      <tr><th>Abiotisch (unbelebt)</th><th>Biotisch (belebt)</th></tr>
+      <tr><td>Temperatur</td><td>Nahrungsangebot</td></tr>
+      <tr><td>Licht (Intensität, Dauer)</td><td>Konkurrenz um Ressourcen</td></tr>
+      <tr><td>Wasser (Menge, Qualität)</td><td>Räuber und Beute</td></tr>
+      <tr><td>Boden (Zusammensetzung)</td><td>Parasiten und Krankheiten</td></tr>
+      <tr><td>pH-Wert</td><td>Fortpflanzungspartner</td></tr>
+      <tr><td>Salzgehalt, Wind, Druck</td><td>Symbiose-Partner</td></tr>
+    </table>
+    <div class="info-box amber">🌡️ <strong>RGT-Regel (Reaktionsgeschwindigkeit-Temperatur-Regel)</strong><br/>Pro 10°C Temperaturerhöhung verdoppelt bis verdreifacht sich die Reaktionsgeschwindigkeit chemischer Reaktionen im Körper (Q₁₀-Wert = 2–3).<br/><strong>Bedeutung für wechselwarme Tiere:</strong> Bei 10°C vs. 30°C → Stoffwechsel bis zu 9× langsamer bei 10°C! → Eidechsen liegen in der Sonne, um ihre Körpertemperatur zu erhöhen.</div>
+    <div class="two-col">
+      <div class="info-box blue"><strong>Wechselwarm (Poikilotherm)</strong><br/>Körpertemperatur folgt der Umgebung.<br/>• Reptilien, Amphibien, Fische, Insekten<br/>• Wenig Nahrung nötig<br/>• Bei Kälte: träge, Kältestarre, Winterschlaf<br/>• Hohe Aktivität nur bei günstiger Temperatur</div>
+      <div class="info-box green"><strong>Gleichwarm (Homoiotherm)</strong><br/>Körpertemperatur fast konstant (~37–41°C).<br/>• Vögel, Säugetiere (inkl. Mensch)<br/>• Viel Energie/Nahrung nötig<br/>• Auch bei Kälte aktiv<br/>• Isolation durch Fell, Federn, Fett</div>
+    </div>`
+  },
+  {
+    emoji:'📈', title:'Toleranzkurve (detailliert)', meta:'~5 Min.',
+    bodyHtml:`<p>Die Toleranzkurve beschreibt grafisch die Reaktion eines Organismus auf verschiedene Intensitäten eines Umweltfaktors. Sie hat die Form einer Glockenkurve.</p>
+    <table class="mini-table">
+      <tr><th>Bereich</th><th>Beschreibung</th></tr>
+      <tr><td><strong>Minimum</strong></td><td>Untere Grenze — darunter: Tod des Organismus</td></tr>
+      <tr><td><strong>Pessimum (unten)</strong></td><td>Zwischen Min. und opt. Bereich: Überleben möglich, sehr schlechte Entwicklung</td></tr>
+      <tr><td><strong>Präferenzbereich</strong></td><td>Bevorzugter Bereich rund ums Optimum — gutes Wachstum und Fortpflanzung</td></tr>
+      <tr><td><strong>Optimum</strong></td><td>Bester Einzelwert für Wachstum und Fortpflanzung</td></tr>
+      <tr><td><strong>Pessimum (oben)</strong></td><td>Zwischen opt. Bereich und Max.: Überleben, schlechte Entwicklung</td></tr>
+      <tr><td><strong>Maximum</strong></td><td>Obere Grenze — darüber: Tod des Organismus</td></tr>
+    </table>
+    <div class="two-col">
+      <div class="info-box green"><strong>Euryök</strong><br/>Grosse Toleranzbreite.<br/>Kann in vielen verschiedenen Umgebungen leben.<br/>Oft häufige, weit verbreitete Arten.<br/>Beispiel: Dachs, Hausratte, Brennnessel.</div>
+      <div class="info-box red"><strong>Stenök</strong><br/>Kleine Toleranzbreite.<br/>Nur in sehr spezifischen Bedingungen.<br/>Oft seltene, bedrohte Arten — gute Bioindikatoren.<br/>Beispiel: Alpensalamander, Orchideen.</div>
+    </div>
+    <div class="info-box blue">🔍 <strong>Bioindikatoren:</strong> Stenöke Arten reagieren empfindlich auf Umweltveränderungen. Ihr Vorkommen oder Ausbleiben gibt Rückschlüsse auf die Qualität des Lebensraums (z.B. Steinfliegenlarven in sauberem Wasser).</div>`
+  },
+  {
+    emoji:'🌾', title:'Trophiestufen & Energiefluss (detailliert)', meta:'~5 Min.',
+    bodyHtml:`<p>Trophiestufen beschreiben, wer wen frisst — die Nahrungsebenen eines Ökosystems. Die Energie fliesst von Stufe zu Stufe, aber geht dabei grösstenteils verloren.</p>
+    <div class="info-box accent"><strong>Produzenten (1. Trophiestufe)</strong><br/>Autotrophe Organismen: Pflanzen, Algen, Cyanobakterien.<br/>Nutzen Sonnenlicht für Fotosynthese → bauen organische Verbindungen auf (= Primärproduktion).<br/>Grundlage aller anderen Trophiestufen.</div>
+    <div class="info-box blue"><strong>Konsumenten</strong><br/>• <strong>Primärkonsumenten (K1):</strong> Pflanzenfresser (Herbivore) — Hase, Reh, Heuschrecke, Schnecke<br/>• <strong>Sekundärkonsumenten (K2):</strong> Fleischfresser (Karnivore) — Fuchs, Frosch, Singvogel<br/>• <strong>Tertiärkonsumenten (K3):</strong> Spitzenräuber — Adler, Hai, Wolf</div>
+    <div class="info-box green"><strong>Destruenten / Zersetzer</strong><br/>Pilze, Bakterien, Regenwürmer, Asseln.<br/>Bauen tote organische Substanz (Laub, Kadaver, Kot) ab → setzen Mineralien und Nährstoffe frei → kehren in den Nährstoffkreislauf zurück.<br/>Unverzichtbar für den Kreislauf der Materie!</div>
+    <div class="info-box amber">⚡ <strong>Energieverlust — 10%-Regel:</strong><br/>Von Stufe zu Stufe gelangen nur ca. 10% der Energie weiter. Die restlichen 90% gehen als Wärme (Atmung), Bewegung und unverdauliche Stoffe verloren.<br/>→ Konsequenz: Je kürzer die Nahrungskette, desto effizienter! Pflanzliche Ernährung ist energieeffizienter als Fleischernährung.</div>
+    <div class="example-block"><strong>Beispiel Nahrungskette:</strong>Sonnenlicht → Gras (Produzent) → Hase (K1) → Fuchs (K2) → Adler (K3)<br/>1000 kJ Sonnenlicht → 100 kJ Gras → 10 kJ Hase → 1 kJ Fuchs → 0.1 kJ Adler</div>`
+  },
+  {
+    emoji:'🦊', title:'Konkurrenz, Nische & Beziehungen (detailliert)', meta:'~6 Min.',
+    bodyHtml:`<p>In Ökosystemen stehen Arten in vielfältigen Beziehungen zueinander. Konkurrenz, Symbiose und Räuber-Beute-Beziehungen prägen Populationsdynamiken.</p>
+    <div class="two-col">
+      <div class="info-box blue"><strong>Intraspezifische Konkurrenz</strong><br/>Innerhalb einer Art um Ressourcen.<br/>• Nahrung, Territorium, Partner<br/>• Reguliert Populationsgrösse<br/>• Bsp: Hirsche im Kampf, Möwen-Brutkolonien</div>
+      <div class="info-box amber"><strong>Interspezifische Konkurrenz</strong><br/>Zwischen verschiedenen Arten.<br/>• Um gleiche Ressourcen (Nahrung, Nistplätze)<br/>• Führt zu Nischentrennung oder Verdrängung<br/>• Bsp: Grau- vs. Eichhörnchen</div>
+    </div>
+    <div class="info-box red">⚠️ <strong>Konkurrenzausschlussprinzip (Gause-Prinzip):</strong><br/>Zwei Arten mit identischer ökologischer Nische können nicht dauerhaft im selben Lebensraum koexistieren. Die konkurrenzstärkere Art verdrängt die schwächere → Koexistenz nur durch Nischendifferenzierung möglich.</div>
+    <div class="two-col">
+      <div class="info-box purple"><strong>Fundamentalnische</strong><br/>Theoretischer Bereich, in dem eine Art ohne Konkurrenz und ohne Feinde existieren könnte.</div>
+      <div class="info-box accent"><strong>Realnische</strong><br/>Tatsächlich bewohnter, eingeschränkter Bereich durch Konkurrenz, Feinde und andere Faktoren.</div>
+    </div>
+    <table class="mini-table">
+      <tr><th>Beziehung</th><th>Art A</th><th>Art B</th><th>Beispiel</th></tr>
+      <tr><td><strong>Symbiose</strong></td><td>+</td><td>+</td><td>Biene ↔ Blume · Clownfisch ↔ Seeanemone · Knöllchenbakterien ↔ Leguminosen</td></tr>
+      <tr><td><strong>Parasitismus</strong></td><td>+</td><td>–</td><td>Zecke ↔ Säugetier · Bandwurm ↔ Mensch · Mistel ↔ Baum</td></tr>
+      <tr><td><strong>Räuber-Beute</strong></td><td>+</td><td>–</td><td>Fuchs ↔ Maus · Hai ↔ Fisch</td></tr>
+      <tr><td><strong>Konkurrenz</strong></td><td>–</td><td>–</td><td>Grau- vs. Eichhörnchen um Nüsse</td></tr>
+      <tr><td><strong>Komensalismus</strong></td><td>+</td><td>0</td><td>Schmeissfliege nutzt Kadaver, den Adler zurücklässt</td></tr>
+    </table>`
+  },
+  {
+    emoji:'🌍', title:'Biodiversität, Simpson-Index & Ökosystem-Dienstleistungen', meta:'~5 Min.',
+    bodyHtml:`<p>Biodiversität umfasst die gesamte biologische Vielfalt des Lebens auf der Erde — auf drei Ebenen.</p>
+    <div class="info-box green"><strong>Drei Ebenen der Biodiversität:</strong><br/>1. <strong>Genetische Vielfalt:</strong> Unterschiede im Erbgut innerhalb einer Art. Bsp: Verschiedene Hunderassen, Apfelsorten, Menschliche Blutgruppen.<br/>2. <strong>Artenvielfalt:</strong> Anzahl und Häufigkeit verschiedener Arten in einem Gebiet.<br/>3. <strong>Ökosystemvielfalt:</strong> Verschiedene Lebensräume wie Wald, See, Moor, Küste, Savanne.</div>
+    <div class="info-box blue"><strong>Simpson-Index (D)</strong><br/>Misst Artenvielfalt unter Berücksichtigung von Artenzahl UND relativer Häufigkeit jeder Art.<br/>D = 1 − Σ(nᵢ/N)² · Je höher D (nahe 1), desto höher die Diversität.<br/>Ein Ökosystem mit vielen seltenen Arten hat höheres D als eines mit einer dominanten Art.</div>
+    <div class="info-box accent"><strong>Ökosystem-Dienstleistungen:</strong><br/>• <strong>Bestäubung:</strong> Insekten → ~35% der Welternährung abhängig davon<br/>• <strong>Sauberes Wasser:</strong> Wälder filtern Regenwasser<br/>• <strong>CO₂-Speicherung:</strong> Wälder und Ozeane als Kohlenstoffsenken<br/>• <strong>Hochwasserschutz:</strong> Feuchtgebiete puffern Überschwemmungen<br/>• <strong>Nahrung, Holz, Medizin</strong></div>
+    <div class="info-box amber">🌱 <strong>Biodiversität fördern:</strong> Blumenwiesen anlegen, Hecken pflanzen, Teiche anlegen, Totholz lassen, Pestizide reduzieren, naturnahe Flächen schaffen.</div>`
+  },
+  {
+    emoji:'🔄', title:'Kohlenstoffkreislauf & menschlicher Einfluss', meta:'~5 Min.',
+    bodyHtml:`<p>Der Kohlenstoffkreislauf beschreibt den Austausch von Kohlenstoff zwischen Lebewesen, Atmosphäre, Böden und Ozeanen.</p>
+    <div class="info-box green"><strong>Fotosynthese (Assimilation)</strong><br/>Pflanzen nehmen CO₂ aus der Luft auf und binden Kohlenstoff in organischen Molekülen (Glucose):<br/>6 CO₂ + 6 H₂O + Lichtenergie → C₆H₁₂O₆ + 6 O₂<br/>Wald = riesiger Kohlenstoffspeicher!</div>
+    <div class="info-box blue"><strong>Zellatmung (Dissimilation)</strong><br/>Alle Lebewesen (inkl. Pflanzen) verbrennen Zucker und setzen CO₂ frei:<br/>C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + Energie (ATP)<br/>Auch Destruenten setzen CO₂ beim Abbau frei.</div>
+    <div class="info-box amber"><strong>Natürliche CO₂-Speicher:</strong><br/>Wälder (~560 GtC), Böden (~1500 GtC), Ozeane (~38000 GtC), fossile Brennstoffe (~3700 GtC)</div>
+    <div class="info-box red"><strong>Menschlicher Einfluss — Treibhauseffekt:</strong><br/>• Verbrennung fossiler Brennstoffe (Kohle, Öl, Gas): +8 GtC/Jahr<br/>• Rodung von Regenwäldern<br/>• Industrielle Prozesse<br/>→ CO₂-Konzentration steigt von 280 ppm (vorindustriell) auf heute ~420 ppm<br/>→ CO₂ ist ein Treibhausgas: absorbiert Infrarotstrahlung → Erde erwärmt sich<br/>→ Folgen: Gletscherschmelze, Meeresspiegel, Wetterextreme</div>`
+  },
+  {
+    emoji:'🌱', title:'Stickstoffkreislauf (detailliert)', meta:'~6 Min.',
+    bodyHtml:`<p>Stickstoff (N) macht 78% der Luft aus — aber in dieser Form (N₂) können die meisten Lebewesen ihn nicht nutzen. Der Stickstoffkreislauf macht N für Lebewesen verfügbar und zurück.</p>
+    <table class="mini-table">
+      <tr><th>Prozess</th><th>Wer</th><th>Was passiert</th></tr>
+      <tr><td><strong>Fixierung</strong></td><td>Knöllchenbakterien (Rhizobium), frei lebende Bakterien, Blitz</td><td>N₂ (Luftstickstoff) → NH₄⁺ (Ammonium) → pflanzenverfügbar</td></tr>
+      <tr><td><strong>Ammonifikation</strong></td><td>Destruenten/Zersetzer</td><td>Totes organisches Material (Proteine) → NH₄⁺</td></tr>
+      <tr><td><strong>Nitrifikation</strong></td><td>Nitrosomonas, Nitrobacter (Bakterien)</td><td>NH₄⁺ → NO₂⁻ (Nitrit) → NO₃⁻ (Nitrat)</td></tr>
+      <tr><td><strong>Assimilation</strong></td><td>Pflanzen</td><td>NO₃⁻ aus Boden aufgenommen → Proteine, DNA, Chlorophyll</td></tr>
+      <tr><td><strong>Denitrifikation</strong></td><td>Anaerobe Bakterien</td><td>NO₃⁻ → N₂ zurück in die Atmosphäre</td></tr>
+    </table>
+    <div class="info-box accent">🌱 <strong>Warum Stickstoff so wichtig ist:</strong><br/>Stickstoff ist Bestandteil von Aminosäuren → Proteinen, Nukleotiden → DNA/RNA, Chlorophyll → Fotosynthese.<br/>Stickstoffmangel: gelbe Blätter (Chlorophyllmangel), langsames Wachstum, kümmernde Pflanzen.</div>
+    <div class="info-box amber">⚠️ <strong>Landwirtschaftliche Überversorgung:</strong> Zu viel Stickstoffdünger → Nitratauswaschung ins Grundwasser → Eutrophierung von Gewässern → Algenwachstum → O₂-Mangel → Fischsterben.</div>`
+  },
+  {
+    emoji:'🏭', title:'Mensch & Ökosystem: Landwirtschaft, Bäche & Massnahmen', meta:'~5 Min.',
+    bodyHtml:`<p>Der Mensch beeinflusst Ökosysteme massgeblich — durch Landwirtschaft, Bebauung, Einträge und direkte Eingriffe.</p>
+    <div class="info-box red"><strong>Bodenverdichtung durch Landwirtschaft</strong><br/>Schwere Maschinen (Traktoren, Mähdrescher) verdichten den Boden.<br/>Folgen: weniger Luft in Bodenporen → Wurzeln wachsen schlechter, weniger Wasseraufnahme, Bodenleben stirbt, Erosion nimmt zu, Nährstoffverlust.</div>
+    <div class="info-box amber"><strong>Pestizide</strong><br/>Insektizide, Herbizide, Fungizide töten Zielorganismen — aber oft auch:<br/>• Nützlinge (Bienen, Hummeln, Laufkäfer)<br/>• Bodenorganismen (Regenwürmer, Mikroben)<br/>• Fische (durch Abschwemmung in Gewässer)<br/>→ Biodiversitätsverlust, Resistenzentwicklung bei Schädlingen</div>
+    <div class="info-box blue"><strong>Kleine Bäche — warum empfindlich?</strong><br/>• Wenig Wasser → Schadstoffe stark konzentriert<br/>• Kaum Verdünnungseffekt<br/>• Begradigung → Lebensraum verloren, schnelle Strömung<br/>• Schnell Sauerstoffmangel bei Erwärmung<br/><strong>Revitalisierung:</strong> Begradigung rückgängig → Kurven und Schleifen schaffen, Ufer bepflanzen, Kies und Steine einbauen → mehr Lebensräume, bessere Wasserqualität</div>
+    <div class="info-box accent"><strong>Massnahmen für mehr Biodiversität:</strong><br/>• Blumenwiesen statt Einheitsrasen<br/>• Hecken als Vernetzungskorridore<br/>• Gartenteiche anlegen<br/>• Alte Bäume und Totholz stehen lassen<br/>• Pestizide reduzieren oder weglassen<br/>• Naturnahe Flächen in Städten schaffen</div>`
+  }
+];
+
+const flashcardsData = [
+  {term:'Biotop', def:'Lebensraum mit seinen abiotischen (unbelebten) Umweltfaktoren wie Temperatur, Wasser, Licht, Boden. Beispiel: Ein See.'},
+  {term:'Biozönose', def:'Gemeinschaft aller Lebewesen in einem Biotop. Beispiel See: Fische, Algen, Frösche, Bakterien.'},
+  {term:'Ökosystem', def:'Biotop + Biozönose: Lebensraum + alle Lebewesen + ihre gegenseitigen Beziehungen.'},
+  {term:'Population', def:'Alle Individuen einer Art in einem Gebiet zur gleichen Zeit. Beispiel: Alle Hechte in einem See.'},
+  {term:'Abiotische Faktoren', def:'Unbelebte Umwelteinflüsse: Temperatur, Licht, Wasser, Boden, pH-Wert, Salzgehalt, Wind.'},
+  {term:'Biotische Faktoren', def:'Einflüsse durch Lebewesen: Nahrung, Konkurrenz, Räuber, Parasiten, Krankheitserreger, Fortpflanzungspartner.'},
+  {term:'RGT-Regel', def:'Reaktionsgeschwindigkeit-Temperatur-Regel: Pro +10°C steigen chemische Reaktionen um das 2–3-Fache. Relevant für wechselwarme Tiere.'},
+  {term:'Euryök', def:'Organismus mit grosser Toleranzbreite gegenüber einem Umweltfaktor. Anpassungsfähig, oft häufig.'},
+  {term:'Stenök', def:'Organismus mit kleiner Toleranzbreite. Empfindlich, oft selten und guter Bioindikator.'},
+  {term:'Optimum (Toleranzkurve)', def:'Bester Wert eines Umweltfaktors für Wachstum und Fortpflanzung eines Organismus.'},
+  {term:'Produzenten', def:'1. Trophiestufe: Pflanzen, Algen — stellen durch Fotosynthese organische Stoffe her.'},
+  {term:'Destruenten', def:'Zersetzer (Pilze, Bakterien, Regenwürmer): bauen tote organische Substanz ab, setzen Nährstoffe frei.'},
+  {term:'10%-Regel', def:'Von einer Trophiestufe zur nächsten gelangen nur ~10% der Energie weiter. 90% gehen als Wärme/Bewegung verloren.'},
+  {term:'Intraspezifische Konkurrenz', def:'Konkurrenz zwischen Individuen der gleichen Art um Ressourcen (Nahrung, Territorium, Partner).'},
+  {term:'Interspezifische Konkurrenz', def:'Konkurrenz zwischen verschiedenen Arten um die gleichen Ressourcen.'},
+  {term:'Konkurrenzausschlussprinzip', def:'Zwei Arten mit identischer ökologischer Nische können nicht dauerhaft am selben Ort koexistieren (Gause-Prinzip).'},
+  {term:'Fundamentalnische', def:'Theoretischer Bereich, in dem eine Art ohne Konkurrenz und ohne Feinde existieren könnte.'},
+  {term:'Realnische', def:'Tatsächlich bewohnter Bereich — kleiner als Fundamentalnische durch Konkurrenz und Feinde.'},
+  {term:'Symbiose', def:'Beziehung zwischen zwei Arten, von der beide profitieren (+/+). Beispiel: Biene und Blume.'},
+  {term:'Stickstoff-Fixierung', def:'Bakterien (z.B. Rhizobium) machen Luftstickstoff (N₂) zu Ammonium (NH₄⁺) — pflanzenverfügbar.'},
+  {term:'Nitrifikation', def:'Bakterien wandeln Ammonium → Nitrit → Nitrat um. Nitrat kann von Pflanzen aufgenommen werden.'},
+  {term:'Treibhauseffekt', def:'CO₂ und andere Treibhausgase absorbieren Infrarotstrahlung → Erde erwärmt sich. Mensch verstärkt ihn durch Verbrennung fossiler Brennstoffe.'},
+];
+
+const matchingData = [
+  {term:'Biotop', def:'Lebensraum mit unbelebten Umweltfaktoren (Wasser, Boden, Licht)'},
+  {term:'Destruenten', def:'Zersetzer wie Pilze & Bakterien, die totes Material abbauen'},
+  {term:'RGT-Regel', def:'+10°C → chemische Reaktionen 2–3× schneller'},
+  {term:'Euryök', def:'Grosse Toleranzbreite — anpassungsfähig an viele Bedingungen'},
+  {term:'Konkurrenzausschluss', def:'Zwei Arten mit gleicher Nische können nicht dauerhaft koexistieren'},
+  {term:'Stickstoff-Fixierung', def:'Bakterien machen N₂ aus Luft zu pflanzenverfügbarem Ammonium'},
+  {term:'Symbiose', def:'Beide Arten profitieren von der Beziehung (+/+)'},
+  {term:'10%-Regel', def:'Nur 10% der Energie gelangen von einer Trophiestufe zur nächsten'},
+];
+
+const fitbData = [
+  {before:'Ein ', blank:'Ökosystem', after:' besteht aus Biotop und Biozönose.', answers:['Ökosystem','ökosystem']},
+  {before:'Alle Individuen einer Art in einem Gebiet nennt man eine ', blank:'Population', after:'.', answers:['Population','population']},
+  {before:'Die RGT-Regel besagt: Pro +10°C laufen Reaktionen ca. ', blank:'2 bis 3', after:' Mal schneller ab.', answers:['2 bis 3','2-3','2–3','2 bis 3 Mal','2 bis 3 mal']},
+  {before:'Organismen mit grosser Toleranzbreite nennt man ', blank:'euryök', after:', mit kleiner Toleranzbreite ', blank2:'stenök', after2:'.', answers:['euryök'], answers2:['stenök']},
+  {before:'Pflanzen sind ', blank:'Produzenten', after:' — sie stellen durch Fotosynthese organische Stoffe her.', answers:['Produzenten','produzenten']},
+  {before:'Von einer Trophiestufe zur nächsten gelangen nur ca. ', blank:'10', after:'% der Energie.', answers:['10','~10']},
+  {before:'Zwei Arten mit gleicher ökologischer Nische können nicht dauerhaft zusammenleben — das nennt man ', blank:'Konkurrenzausschlussprinzip', after:'.', answers:['Konkurrenzausschlussprinzip','Konkurrenzausschluss','Gause-Prinzip']},
+  {before:'Bei der Symbiose profitieren ', blank:'beide', after:' Arten voneinander.', answers:['beide','beide Arten']},
+  {before:'Der menschliche Einfluss durch Verbrennung fossiler Brennstoffe verstärkt den ', blank:'Treibhauseffekt', after:'.', answers:['Treibhauseffekt','treibhauseffekt']},
+  {before:'Stickstoff ist wichtig für Proteine, DNA und ', blank:'Chlorophyll', after:'. Mangel zeigt sich durch gelbe Blätter.', answers:['Chlorophyll','chlorophyll']},
+  {before:'Der Abbau von Nitrat zu Luftstickstoff (N₂) durch Bakterien heisst ', blank:'Denitrifikation', after:'.', answers:['Denitrifikation','denitrifikation']},
+];
+
+const allQuizQuestions = {
+  easy:[
+    {q:'Was ist ein Biotop?',opts:['Alle Lebewesen in einem Lebensraum','Lebensraum mit abiotischen Faktoren wie Wasser, Boden, Temperatur','Alle Individuen einer Art in einem Gebiet','Die Nahrungsbeziehungen zwischen Arten'],correct:1,topic:'Grundbegriffe',explain:'Der Biotop ist der Lebensraum mit seinen unbelebten (abiotischen) Umweltfaktoren. Die Biozönose umfasst die Lebewesen.'},
+    {q:'Was sagt die RGT-Regel aus?',opts:['Pflanzen wachsen bei mehr Regen schneller','Pro +10°C laufen chemische Reaktionen 2–3× schneller ab','Tiere schlafen im Winter länger','Je mehr Licht, desto mehr Fotosynthese'],correct:1,topic:'RGT-Regel',explain:'Die Reaktionsgeschwindigkeit-Temperatur-Regel: +10°C → Reaktionen 2–3× schneller. Relevant für wechselwarme Tiere.'},
+    {q:'Was sind Destruenten?',opts:['Spitzenräuber wie Adler und Hai','Pflanzenfresser wie Hasen und Rehe','Zersetzer wie Pilze und Bakterien, die totes Material abbauen','Produzenten, die Fotosynthese betreiben'],correct:2,topic:'Trophiestufen',explain:'Destruenten (Zersetzer) wie Pilze, Bakterien und Regenwürmer bauen tote organische Substanz ab und setzen Nährstoffe frei.'},
+    {q:'Wie viel Energie gelangt von einer Trophiestufe zur nächsten?',opts:['50%','90%','25%','~10%'],correct:3,topic:'Energiefluss',explain:'10%-Regel: Nur ~10% der Energie einer Stufe gelangen zur nächsten. 90% gehen als Wärme, Bewegung und Atmung verloren.'},
+    {q:'Was ist Symbiose?',opts:['Ein Organismus profitiert, der andere wird geschädigt','Beide Arten profitieren voneinander','Ein Räuber frisst seine Beute','Zwei Arten konkurrieren um dieselbe Ressource'],correct:1,topic:'Artenbeziehungen',explain:'Symbiose = +/+: Beide Arten profitieren. Beispiel: Biene bestäubt Blume (Blume: Bestäubung, Biene: Nektar).'},
+    {q:'Was beschreibt die ökologische Nische?',opts:['Nur den Lebensraum einer Art','Den Fressfeind einer Art','Alle Ansprüche einer Art: Nahrung, Temperatur, Lebensraum, Aktivitätszeit etc.','Die geografische Verbreitung einer Art'],correct:2,topic:'Ökologische Nische',explain:'Die ökologische Nische beschreibt ALLE Ansprüche einer Art an ihre Umwelt — nicht nur den Ort, sondern auch Nahrung, Klima, Feinde, Fortpflanzungsbedingungen.'},
+    {q:'Was versteht man unter Biodiversität?',opts:['Nur die Anzahl verschiedener Arten in einem Gebiet','Biologische Vielfalt auf drei Ebenen: genetisch, Arten, Ökosysteme','Die Menge an Biomasse in einem Ökosystem','Die Körpergrösse verschiedener Tierarten'],correct:1,topic:'Biodiversität',explain:'Biodiversität = genetische Vielfalt + Artenvielfalt + Ökosystemvielfalt. Alle drei Ebenen sind wichtig.'},
+    {q:'Was sind abiotische Faktoren?',opts:['Einflüsse durch Lebewesen wie Räuber und Nahrung','Unbelebte Umwelteinflüsse wie Temperatur, Licht, pH-Wert','Bakterien und Pilze im Boden','Die Nahrungsbeziehungen im Ökosystem'],correct:1,topic:'Umweltfaktoren',explain:'Abiotisch = unbelebt. Abiotische Faktoren: Temperatur, Licht, Wasser, Boden, pH-Wert, Salzgehalt. Biotische Faktoren sind Einflüsse durch Lebewesen.'}
+  ],
+  medium:[
+    {q:'Was ist der Unterschied zwischen Fundamentalnische und Realnische?',opts:['Beide sind gleich gross, nur zeitlich verschoben','Fundamentalnische = ohne Konkurrenz möglich; Realnische = tatsächlich bewohnt, durch Konkurrenz eingeschränkt','Realnische ist immer grösser als Fundamentalnische','Fundamentalnische gilt nur für Pflanzen'],correct:1,topic:'Ökologische Nische',explain:'Die Fundamentalnische ist der theoretische Bereich ohne Konkurrenz und Feinde. Die Realnische ist kleiner — sie ist der tatsächlich bewohnte Bereich nach Einschränkung durch Konkurrenten und Feinde.'},
+    {q:'Warum liegen Eidechsen oft in der Sonne?',opts:['Um Vitamine aufzunehmen','Um ihre Körpertemperatur zu erhöhen — als wechselwarme Tiere brauchen sie Wärme für aktiven Stoffwechsel','Um Fressfeinde zu sehen','Weil der Boden nachts feucht ist'],correct:1,topic:'RGT-Regel / Wechselwarm',explain:'Eidechsen sind wechselwarm: ihre Körpertemperatur = Umgebungstemperatur. Durch Sonnenbaden erhöhen sie die Körpertemperatur → RGT-Regel → schnellerer Stoffwechsel → mehr Aktivität.'},
+    {q:'Was bedeutet das Konkurrenzausschlussprinzip?',opts:['Alle Arten sind gleichwertig und können koexistieren','Zwei Arten mit identischer Nische können nicht dauerhaft am selben Ort leben — eine verdrängt die andere','Jede Art hat eine eigene, einzigartige Nische','Räuber können mit Beute koexistieren'],correct:1,topic:'Konkurrenz',explain:'Das Konkurrenzausschlussprinzip (Gause-Prinzip): Zwei Arten mit exakt gleicher ökologischer Nische können langfristig nicht koexistieren. Die konkurrenzstärkere verdrängt die andere.'},
+    {q:'Was ist Nitrifikation im Stickstoffkreislauf?',opts:['Pflanzen nehmen Nitrat aus dem Boden auf','Bakterien wandeln Ammonium über Nitrit zu Nitrat um','Bakterien machen N₂ aus der Luft nutzbar','Zersetzer bilden Ammonium aus totem Material'],correct:1,topic:'Stickstoffkreislauf',explain:'Nitrifikation: Bakterien (Nitrosomonas, Nitrobacter) wandeln NH₄⁺ → NO₂⁻ → NO₃⁻ (Nitrat) um. Nitrat ist die wichtigste Stickstoffform für Pflanzen.'},
+    {q:'Warum gibt es in Nahrungsketten weniger Räuber als Pflanzenfresser?',opts:['Räuber brauchen mehr Platz als Pflanzenfresser','Pro Trophiestufe gehen ~90% der Energie verloren → Räuber haben weniger Energie zur Verfügung','Räuber sind grösser und brauchen mehr Nahrung','Pflanzenfresser vermehren sich schneller'],correct:1,topic:'Energiefluss',explain:'10%-Regel: Von Stufe zu Stufe gelangen nur ~10% der Energie. Die 3. Trophiestufe (Sekundärkonsumenten) hat nur noch ~1% der ursprünglichen Energie. → Weniger Biomasse und Individuen möglich.'},
+    {q:'Was ist ein euryöker Organismus?',opts:['Organismus mit sehr kleiner Toleranzbreite, der nur in speziellen Bedingungen lebt','Organismus mit grosser Toleranzbreite, der sich an viele verschiedene Bedingungen anpassen kann','Organismus der nur in Sümpfen vorkommt','Ein Spitzenräuber ohne natürliche Feinde'],correct:1,topic:'Toleranzkurve',explain:'Euryök = grosse Toleranzbreite. Euryöke Arten sind anpassungsfähig und oft weit verbreitet. Beispiel: Dachs, Hausratte, Brennnessel. Gegenteil: stenök (kleine Toleranz).'}
+  ],
+  hard:[
+    {q:'Welche Aussage zur intraspezifischen vs. interspezifischen Konkurrenz ist korrekt?',opts:['Interspezifisch ist immer stärker als intraspezifisch','Intraspezifisch = innerhalb einer Art; reguliert Populationsgrösse · Interspezifisch = zwischen Arten; kann zu Nischentrennung oder Ausschluss führen','Beide führen immer zum Aussterben einer Art','Intraspezifische Konkurrenz existiert nur bei Raubtieren'],correct:1,topic:'Konkurrenz',explain:'Intraspezifisch (innerhalb Art): reguliert Dichte, fördert Anpassung. Interspezifisch (zwischen Arten): führt zu Nischendifferenzierung oder Konkurrenzausschluss. Beide sind ökologisch wichtig.'},
+    {q:'Warum sind stenöke Arten besonders gut als Bioindikatoren geeignet?',opts:['Sie sind häufig und daher leicht zu zählen','Wegen ihrer kleinen Toleranzbreite reagieren sie sehr empfindlich auf Umweltveränderungen und zeigen die Qualität an','Sie sind immer gross und gut sichtbar','Sie fressen nur eine Nahrungsquelle'],correct:1,topic:'Toleranzkurve',explain:'Stenöke Arten haben eine sehr enge Toleranzbreite. Schon kleine Veränderungen im Lebensraum (z.B. pH, Temperatur, Schadstoffgehalt) führen zu ihrem Verschwinden → ihr Vorkommen/Fehlen zeigt die Qualität des Lebensraums an.'},
+    {q:'Welcher Schritt im Stickstoffkreislauf ist besonders wichtig für die Rückführung von Stickstoff in die Atmosphäre?',opts:['Fixierung durch Bakterien','Nitrifikation (NH₄⁺ → NO₃⁻)','Assimilation durch Pflanzen','Denitrifikation (NO₃⁻ → N₂)'],correct:3,topic:'Stickstoffkreislauf',explain:'Denitrifikation: Anaerobe Bakterien wandeln Nitrat (NO₃⁻) unter Sauerstoffmangel zu Stickstoffgas (N₂) um, das in die Atmosphäre entweicht. Ohne Denitrifikation würde sich Nitrat im Boden anreichern.'},
+    {q:'Warum ist eine kürzere Nahrungskette energieeffizienter als eine lange?',opts:['Kurze Ketten haben weniger Organismen und brauchen daher weniger Platz','Bei jeder Stufe gehen ~90% der Energie verloren — je weniger Stufen, desto mehr ursprüngliche Sonnenenergie steht für den Menschen zur Verfügung','Kurze Ketten haben schneller wachsende Arten','Lange Ketten haben mehr Konkurrenz'],correct:1,topic:'Energiefluss',explain:'Bei 4 Stufen stehen dem Spitzenräuber nur ~0.1% der ursprünglichen Energie zur Verfügung. Bei 2 Stufen ~10%. Deshalb ist z.B. Pflanzen essen energetisch viel effizienter als Fleisch essen.'},
+    {q:'Was passiert in einem Ökosystem, wenn die Stickstoff-Fixierung durch Bakterien ausfällt?',opts:['Nichts — Pflanzen können N₂ direkt aus der Luft aufnehmen','Pflanzen können keinen nutzbaren Stickstoff aufnehmen → Wachstum bricht zusammen → gesamte Nahrungskette leidet','Nur die Destruenten sind betroffen','Der Kohlenstoffkreislauf kompensiert dies'],correct:1,topic:'Stickstoffkreislauf',explain:'Ohne Stickstoff-Fixierung kein Ammonium → keine Nitrifikation → kein Nitrat für Pflanzen. Stickstoff ist essenziell für Proteine, DNA und Chlorophyll. Kein Stickstoff = kein Pflanzenwachstum = Zusammenbruch der Nahrungskette.'},
+    {q:'Was erklärt, warum die Realnische kleiner ist als die Fundamentalnische?',opts:['Realnische ist grösser wegen besserer Anpassung','Die Fundamentalnische ist das theoretische Maximum ohne Konkurrenz; die Realnische wird durch interspezifische Konkurrenz und Fressfeinde eingeschränkt','Realnische und Fundamentalnische sind immer gleich','Die Realnische ist kleiner, weil die Art weniger Nahrung braucht'],correct:1,topic:'Ökologische Nische',explain:'Fundamentalnische = gesamter Bereich, der physikalisch möglich wäre. Realnische = tatsächlich genutzter Bereich nach Einschränkung durch Konkurrenten (die beste Ressource besetzt halten) und Feinde (manche Bereiche meiden).'}
+  ]
+};
+
+const examQuestionsData = [
+  {q:'Was ist der Unterschied zwischen Biotop und Biozönose?',opts:['Biotop = Lebewesen, Biozönose = Lebensraum','Biotop = Lebensraum mit abiotischen Faktoren; Biozönose = alle Lebewesen im Biotop','Beide Begriffe bedeuten dasselbe','Biotop = eine Art, Biozönose = mehrere Arten'],correct:1,topic:'Grundbegriffe',explain:'Biotop = abiotischer Lebensraum. Biozönose = alle Lebewesen darin. Zusammen: Ökosystem.'},
+  {q:'Welche Aussage zur RGT-Regel ist korrekt?',opts:['Pro +1°C verdoppeln sich Reaktionen','Pro +10°C laufen Reaktionen 2–3× schneller ab','Pro +10°C laufen Reaktionen halb so schnell','RGT gilt nur für Pflanzen'],correct:1,topic:'RGT-Regel',explain:'RGT-Regel: +10°C → 2–3× schnellere chemische Reaktionen. Wichtig für wechselwarme Tiere.'},
+  {q:'Was sind Destruenten und welche Funktion haben sie?',opts:['Pflanzenfresser — sie bauen Pflanzen ab','Spitzenräuber — sie regulieren Pflanzenfresser','Zersetzer (Pilze, Bakterien) — bauen totes Material ab und setzen Nährstoffe frei','Produzenten — sie betreiben Fotosynthese'],correct:2,topic:'Trophiestufen',explain:'Destruenten zersetzen tote organische Materie und setzen Nährstoffe (Nitrate, Mineralien) für Pflanzen frei.'},
+  {q:'Was bedeutet "euryök"?',opts:['Organism mit kleiner Toleranzbreite, spezialisiert','Organismus mit grosser Toleranzbreite, anpassungsfähig','Ein Spitzenräuber','Ein stenöker Bioindikator'],correct:1,topic:'Toleranzkurve',explain:'Euryök = grosse Toleranzbreite gegenüber Umweltfaktoren. Anpassungsfähig, oft häufig und weit verbreitet.'},
+  {q:'Was ist das Konkurrenzausschlussprinzip?',opts:['Arten mit ähnlicher Nische können koexistieren','Zwei Arten mit identischer Nische können nicht dauerhaft koexistieren — eine verdrängt die andere','Konkurrenz stärkt beide Arten','Alle Arten konkurrieren, ohne sich zu beeinflussen'],correct:1,topic:'Konkurrenz',explain:'Gause-Prinzip: Identische Nische → Ausschluss. Koexistenz nur durch Nischendifferenzierung.'},
+  {q:'Wie viel Energie gelangt von der 1. zur 3. Trophiestufe?',opts:['50%','100%','~1% (10% × 10%)','25%'],correct:2,topic:'Energiefluss',explain:'Von Stufe 1 zu Stufe 2: ~10%. Von Stufe 2 zu Stufe 3: nochmals ~10% davon = ~1% der ursprünglichen Energie.'},
+  {q:'Was ist Symbiose?',opts:['+/– : ein Partner profitiert, einer wird geschädigt','0/0 : keine Auswirkung für beide','+/+ : beide Arten profitieren voneinander','+/0 : einer profitiert, einer nicht'],correct:2,topic:'Artenbeziehungen',explain:'Symbiose = +/+. Beide Arten profitieren. Bsp: Biene ↔ Blume, Clownfisch ↔ Seeanemone.'},
+  {q:'Was passiert beim Treibhauseffekt?',opts:['O₂ speichert Wärme','CO₂ reflektiert Sonnenlicht zurück ins All','CO₂ absorbiert Infrarotstrahlung und hält Wärme in der Erdatmosphäre zurück','N₂ reagiert mit Wasser zu Wärme'],correct:2,topic:'Kohlenstoffkreislauf',explain:'Treibhausgase (v.a. CO₂) absorbieren die von der Erde abgestrahlte Infrarotstrahlung → Wärme bleibt in der Atmosphäre → globale Erwärmung.'},
+  {q:'Welcher Prozess im Stickstoffkreislauf macht N₂ aus der Luft für Pflanzen nutzbar?',opts:['Nitrifikation','Denitrifikation','Ammonifikation','Stickstoff-Fixierung'],correct:3,topic:'Stickstoffkreislauf',explain:'Fixierung durch Bakterien (z.B. Rhizobium): N₂ → NH₄⁺ (Ammonium) → Basis für den gesamten Stickstoffkreislauf.'},
+  {q:'Was sind Ökosystem-Dienstleistungen?',opts:['Leistungen von Firmen im Naturschutz','Leistungen der Natur für Menschen (Bestäubung, Trinkwasser, CO₂-Speicherung, Hochwasserschutz)','Staatliche Programme für die Landwirtschaft','Tierische Produkte wie Milch und Honig'],correct:1,topic:'Biodiversität',explain:'Ökosystem-Dienstleistungen: Bestäubung (35% der Welternährung!), Trinkwasserreinigung, CO₂-Speicherung, Hochwasserschutz, Nahrung, Holz, Medizin.'},
+  {q:'Was versteht man unter der Realnische?',opts:['Der theoretische Bereich ohne Konkurrenz','Der tatsächlich bewohnte Bereich — eingeschränkt durch Konkurrenz und Feinde, daher kleiner als Fundamentalnische','Der grösste mögliche Verbreitungsbereich einer Art','Die geografische Verbreitung auf einer Karte'],correct:1,topic:'Ökologische Nische',explain:'Fundamentalnische = ohne Konkurrenz theoretisch möglich. Realnische = tatsächlich bewohnt, durch Konkurrenz und Feinde eingeschränkt.'},
+  {q:'Welche Aussage zu Stickstoffmangel in Pflanzen ist korrekt?',opts:['Pflanzenwurzeln wachsen schneller','Pflanzen werden tiefer grün','Gelbe Blätter und langsames Wachstum — Stickstoff fehlt für Chlorophyll und Proteine','Pflanzen lagern mehr Zucker in Früchten'],correct:2,topic:'Stickstoffkreislauf',explain:'Stickstoff ist Bestandteil von Chlorophyll und Proteinen. Mangel → Chlorophyllabbau → Blätter vergilben → weniger Fotosynthese → langsames Wachstum.'},
+  {q:'Was ist intraspezifische Konkurrenz?',opts:['Konkurrenz zwischen verschiedenen Arten','Konkurrenz zwischen Räuber und Beute','Konkurrenz innerhalb einer Art um Ressourcen (Nahrung, Partner, Territorium)','Konkurrenz zwischen Pflanzen und Tieren'],correct:2,topic:'Konkurrenz',explain:'Intraspezifisch = innerhalb einer Art. Reguliert Populationsdichte. Beispiel: Hirsche kämpfen um Weibchen, Rotschwänzchen verteidigen Revier.'},
+  {q:'Welcher Prozess gibt im Stickstoffkreislauf Stickstoff zurück in die Atmosphäre?',opts:['Fixierung','Nitrifikation','Assimilation','Denitrifikation'],correct:3,topic:'Stickstoffkreislauf',explain:'Denitrifikation: Anaerobe Bakterien wandeln NO₃⁻ → N₂. Schliesst den Stickstoffkreislauf.'},
+  {q:'Warum sind kleine Bäche besonders empfindlich gegenüber Schadstoffen?',opts:['Sie liegen tiefer als grosse Flüsse','Wenig Wasservolumen → kaum Verdünnung → Schadstoffe stark konzentriert → schnell Sauerstoffmangel','Sie fliessen schneller und verdampfen Schadstoffe','Kleine Bäche haben weniger Fische'],correct:1,topic:'Mensch & Ökosystem',explain:'Wenig Wasservolumen = kaum Verdünnung. Schadstoffe akkumulieren. Begradigung zerstört Lebensräume. Revitalisierung: Kurven, Bepflanzung, Kies.'}
+];
+
+const glossaryData = [
+  {term:'Biotop',def:'Lebensraum mit seinen abiotischen (unbelebten) Faktoren wie Temperatur, Wasser, Licht, Boden.',cat:'Grundbegriffe',catColor:'accent'},
+  {term:'Biozönose',def:'Gemeinschaft aller Lebewesen in einem Biotop, einschliesslich aller Mikroorganismen.',cat:'Grundbegriffe',catColor:'accent'},
+  {term:'Ökosystem',def:'Biotop + Biozönose: Lebensraum + alle Lebewesen + ihre Beziehungen. Offen für Energie- und Materiefluss.',cat:'Grundbegriffe',catColor:'accent'},
+  {term:'Population',def:'Alle Individuen einer Art in einem definierten Gebiet zur gleichen Zeit.',cat:'Grundbegriffe',catColor:'blue'},
+  {term:'Abiotische Faktoren',def:'Unbelebte Umwelteinflüsse: Temperatur, Licht, Wasser, Boden, pH-Wert, Salzgehalt, Wind.',cat:'Umweltfaktoren',catColor:'blue'},
+  {term:'Biotische Faktoren',def:'Einflüsse durch Lebewesen: Nahrung, Konkurrenz, Räuber, Parasiten, Krankheitserreger.',cat:'Umweltfaktoren',catColor:'blue'},
+  {term:'RGT-Regel',def:'Pro +10°C steigen chemische Reaktionsraten um das 2–3-Fache. Wichtig für wechselwarme Tiere.',cat:'Umweltfaktoren',catColor:'amber'},
+  {term:'Wechselwarm (Poikilotherm)',def:'Körpertemperatur = Umgebungstemperatur. Reptilien, Fische, Amphibien. Bei Kälte: träge.',cat:'Umweltfaktoren',catColor:'amber'},
+  {term:'Gleichwarm (Homoiotherm)',def:'Konstante Körpertemperatur. Vögel, Säugetiere. Viel Energie nötig, aber immer aktiv.',cat:'Umweltfaktoren',catColor:'green'},
+  {term:'Toleranzkurve',def:'Grafische Darstellung der Reaktion eines Organismus auf verschiedene Intensitäten eines Umweltfaktors (Glockenkurve).',cat:'Toleranz',catColor:'purple'},
+  {term:'Optimum',def:'Bester Wert eines Umweltfaktors für Wachstum und Fortpflanzung. Spitze der Toleranzkurve.',cat:'Toleranz',catColor:'green'},
+  {term:'Euryök',def:'Organismus mit grosser Toleranzbreite. Anpassungsfähig, oft häufig. Beispiel: Dachs, Brennnessel.',cat:'Toleranz',catColor:'green'},
+  {term:'Stenök',def:'Organismus mit kleiner Toleranzbreite. Empfindlich, oft selten. Guter Bioindikator. Beispiel: Steinfliegenlarven.',cat:'Toleranz',catColor:'red'},
+  {term:'Produzenten',def:'1. Trophiestufe. Pflanzen, Algen — Fotosynthese → organische Stoffe. Basis aller Nahrungsnetze.',cat:'Trophiestufen',catColor:'green'},
+  {term:'Destruenten',def:'Zersetzer: Pilze, Bakterien, Regenwürmer. Bauen tote organische Materie ab, setzen Nährstoffe frei.',cat:'Trophiestufen',catColor:'accent'},
+  {term:'10%-Regel',def:'Von einer Trophiestufe zur nächsten gelangen nur ~10% der Energie weiter. 90% gehen verloren.',cat:'Trophiestufen',catColor:'amber'},
+  {term:'Intraspezifische Konkurrenz',def:'Konkurrenz zwischen Individuen der gleichen Art. Reguliert Populationsgrösse.',cat:'Konkurrenz',catColor:'amber'},
+  {term:'Interspezifische Konkurrenz',def:'Konkurrenz zwischen verschiedenen Arten um gleiche Ressourcen.',cat:'Konkurrenz',catColor:'amber'},
+  {term:'Konkurrenzausschlussprinzip',def:'Zwei Arten mit identischer ökologischer Nische können nicht dauerhaft koexistieren (Gause-Prinzip).',cat:'Konkurrenz',catColor:'red'},
+  {term:'Fundamentalnische',def:'Theoretischer Bereich, in dem eine Art ohne Konkurrenz und Feinde existieren könnte.',cat:'Ökologische Nische',catColor:'blue'},
+  {term:'Realnische',def:'Tatsächlich bewohnter Bereich. Kleiner als Fundamentalnische durch Konkurrenz und Feinde.',cat:'Ökologische Nische',catColor:'blue'},
+  {term:'Symbiose',def:'+/+: Beide Arten profitieren. Bsp: Biene ↔ Blume, Knöllchenbakterien ↔ Hülsenfrüchte.',cat:'Artenbeziehungen',catColor:'green'},
+  {term:'Parasitismus',def:'+/–: Ein Partner profitiert, der andere wird geschädigt. Bsp: Zecke ↔ Säugetier.',cat:'Artenbeziehungen',catColor:'red'},
+  {term:'Biodiversität',def:'Biologische Vielfalt auf drei Ebenen: genetische Vielfalt, Artenvielfalt, Ökosystemvielfalt.',cat:'Biodiversität',catColor:'accent'},
+  {term:'Simpson-Index',def:'Mass für Artenvielfalt. Berücksichtigt Artenzahl und relative Häufigkeit jeder Art. Wert 0–1.',cat:'Biodiversität',catColor:'blue'},
+  {term:'Treibhauseffekt',def:'CO₂ absorbiert Infrarotstrahlung der Erde → Wärme bleibt in Atmosphäre → globale Erwärmung.',cat:'Kohlenstoffkreislauf',catColor:'amber'},
+  {term:'Stickstoff-Fixierung',def:'Bakterien wandeln N₂ (Luft) zu NH₄⁺ (Ammonium) um — erste Stufe des Stickstoffkreislaufs.',cat:'Stickstoffkreislauf',catColor:'green'},
+  {term:'Nitrifikation',def:'Bakterien: NH₄⁺ → NO₂⁻ → NO₃⁻ (Nitrat). Nitrat ist die wichtigste N-Form für Pflanzen.',cat:'Stickstoffkreislauf',catColor:'green'},
+  {term:'Denitrifikation',def:'Anaerobe Bakterien: NO₃⁻ → N₂ zurück in die Atmosphäre. Schliesst den Stickstoffkreislauf.',cat:'Stickstoffkreislauf',catColor:'amber'},
+  {term:'Ökosystem-Dienstleistungen',def:'Leistungen der Natur für Menschen: Bestäubung, Trinkwasser, CO₂-Speicherung, Hochwasserschutz, Nahrung.',cat:'Biodiversität',catColor:'accent'},
+];
+
+// ═══════════════════════════════════════════
+//  ENGINE
+// ═══════════════════════════════════════════
+let currentPage='landing', crashIndex=0, crashVisited=new Set([0]);
+let fcCards=[], fcIndex=0, fcFlipped=false, fcGoodCount=0;
+let matchState={}, dragItem=null;
+let quizDifficulty='easy', quizQuestions=[], quizIndex=0, quizScore=0;
+let quizHistory=JSON.parse(localStorage.getItem('oeko_quiz_history')||'[]');
+let examList=[], examIndex=0, examUserAnswers=[], examTimer=null, examSeconds=900;
+let progressState={standard:{},full:{}};
+const pageNames={landing:'Startseite',crash:'Crash Course',standard:'Standard',full:'Vollständig',flashcards:'Karteikarten',matching:'Zuordnung',fitb:'Lückentext',quiz:'Quiz',exam:'Prüfungssimulation',glossary:'Glossar'};
+
+function showPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  (navEl||document.querySelector(`.sidebar-item[data-nav="${id}"]`))?.classList.add('active');
+  document.getElementById('breadcrumb-current').textContent=pageNames[id]||id;
+  currentPage=id;window.scrollTo({top:0,behavior:'smooth'});
+  if(window.innerWidth<=768)document.body.classList.remove('sidebar-mobile-open');
+  if(id==='crash')initCrash();
+  if(id==='standard')initSummary('standard',standardCards);
+  if(id==='full')initSummary('full',fullCards);
+  if(id==='flashcards')initFlashcards();
+  if(id==='matching')initMatching();
+  if(id==='fitb')initFitb();
+  if(id==='quiz')renderQuizHistory();
+  if(id==='glossary')renderGlossary();
+}
+function toggleSidebar(){document.body.classList.toggle('sidebar-collapsed')}
+function toggleSidebarMobile(){window.innerWidth<=768?document.body.classList.toggle('sidebar-mobile-open'):toggleSidebar()}
+function toggleDark(){document.documentElement.toggleAttribute('data-dark')}
+window.addEventListener('scroll',()=>document.getElementById('btt').classList.toggle('visible',window.scrollY>300));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='d'||e.key==='D')toggleDark();
+  if(e.key==='Escape')showPage('landing',null);
+  if(currentPage==='flashcards'&&e.key===' '){e.preventDefault();flipCard()}
+  if(currentPage==='crash'){if(e.key==='ArrowRight')crashNext();if(e.key==='ArrowLeft')crashPrev()}
+});
+
+function initCrash(){crashIndex=0;crashVisited=new Set([0]);renderCrashSlide()}
+function renderCrashSlide(){
+  const s=crashSlides[crashIndex];
+  document.getElementById('crash-cur').textContent=crashIndex+1;
+  document.getElementById('crash-total-slides').textContent=crashSlides.length;
+  document.getElementById('crash-prev-btn').disabled=crashIndex===0;
+  document.getElementById('crash-next-btn').textContent=crashIndex===crashSlides.length-1?'Fertig ✓':'Weiter →';
+  document.getElementById('crash-slide-container').innerHTML=`<div class="crash-slide"><div class="crash-slide-eyebrow">${s.eyebrow}</div><div class="crash-slide-title">${s.title}</div><div class="crash-slide-body"><ul>${s.bullets.map(b=>`<li>${b}</li>`).join('')}</ul></div></div>`;
+  const dotsEl=document.getElementById('crash-dots');dotsEl.innerHTML='';
+  crashSlides.forEach((_,i)=>{const d=document.createElement('div');d.className='crash-dot'+(i===crashIndex?' active':crashVisited.has(i)?' done':'');d.onclick=()=>{crashIndex=i;crashVisited.add(i);renderCrashSlide()};dotsEl.appendChild(d)});
+}
+function crashNext(){if(crashIndex<crashSlides.length-1){crashIndex++;crashVisited.add(crashIndex);renderCrashSlide()}else showPage('quiz',null)}
+function crashPrev(){if(crashIndex>0){crashIndex--;renderCrashSlide()}}
+
+function initSummary(mode,cards){
+  const grid=document.getElementById(mode+'-grid');
+  if(grid.children.length>0)return;
+  progressState[mode]={};
+  cards.forEach((c,i)=>{
+    const card=document.createElement('div');
+    card.className='topic-card'+(i===0?' open':'');card.id=mode+'-card-'+i;
+    card.innerHTML=`<div class="topic-card-header" onclick="toggleCard(this.parentElement)"><span class="topic-emoji">${c.emoji}</span><span class="topic-card-title">${c.title}</span><span class="topic-card-meta">${c.meta}</span><div class="topic-card-check" onclick="event.stopPropagation();checkCard('${mode}',${i},${cards.length})"><svg viewBox="0 0 24 24" fill="none" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><svg class="topic-card-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="topic-card-body">${c.bodyHtml}</div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById(mode+'-prog-txt').textContent='0 / '+cards.length;
+}
+function toggleCard(card){card.classList.toggle('open')}
+function checkCard(mode,idx,total){
+  const el=document.getElementById(mode+'-card-'+idx);if(!el)return;
+  el.classList.contains('checked')?(el.classList.remove('checked'),progressState[mode][idx]=false):(el.classList.add('checked'),progressState[mode][idx]=true);
+  const count=Object.values(progressState[mode]).filter(v=>v).length;
+  document.getElementById(mode+'-prog').style.width=Math.round(count/total*100)+'%';
+  document.getElementById(mode+'-prog-txt').textContent=count+' / '+total;
+}
+
+function initFlashcards(){
+  fcCards=shuffle([...flashcardsData]);fcIndex=0;fcFlipped=false;fcGoodCount=0;
+  document.getElementById('fc-done-wrap').style.display='none';
+  document.getElementById('fc-main-wrap').style.display='block';
+  document.getElementById('fc-count-good').textContent='0';
+  document.getElementById('fc-remaining').textContent=fcCards.length;
+  renderFcCard();
+}
+function renderFcCard(){
+  if(fcCards.length===0){document.getElementById('fc-main-wrap').style.display='none';document.getElementById('fc-done-wrap').style.display='block';launchConfetti();return}
+  const c=fcCards[fcIndex%fcCards.length];
+  document.getElementById('fc-term').textContent=c.term;
+  document.getElementById('fc-def').textContent=c.def;
+  document.getElementById('fc-current').textContent=(fcIndex%fcCards.length)+1;
+  document.getElementById('fc-total').textContent=fcCards.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('conf-row').style.display='none';fcFlipped=false;
+}
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('flashcard').classList.toggle('flipped',fcFlipped);document.getElementById('conf-row').style.display=fcFlipped?'flex':'none'}
+function rateCard(rating){
+  const ri=fcIndex%fcCards.length;
+  if(rating==='good'){fcCards.splice(ri,1);fcGoodCount++;document.getElementById('fc-count-good').textContent=fcGoodCount;document.getElementById('fc-remaining').textContent=fcCards.length;if(fcIndex>=fcCards.length&&fcCards.length>0)fcIndex=0}
+  else{const card=fcCards.splice(ri,1)[0];fcCards.push(card);if(ri<fcCards.length)fcIndex=ri;else fcIndex=0}
+  renderFcCard();
+}
+
+function initMatching(){
+  const pairs=shuffle([...matchingData]);
+  matchState={pairs,placements:{},termOrder:shuffle(pairs.map(d=>d.term)),defOrder:shuffle(pairs.map(d=>d.def))};
+  document.getElementById('matching-result').style.display='none';renderMatchingUI();
+}
+function renderMatchingUI(){
+  const tc=document.getElementById('match-terms');const dc=document.getElementById('match-defs');tc.innerHTML='';dc.innerHTML='';
+  matchState.termOrder.forEach(term=>{
+    if(Object.keys(matchState.placements).includes(term))return;
+    const el=document.createElement('div');el.className='match-item';el.draggable=true;el.textContent=term;el.dataset.term=term;
+    el.addEventListener('dragstart',()=>{dragItem=term;el.classList.add('dragging')});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    tc.appendChild(el);
+  });
+  if(tc.children.length===0)tc.innerHTML='<div style="color:var(--text3);font-size:0.82rem;padding:10px;text-align:center">Alle platziert ✓</div>';
+  matchState.defOrder.forEach(def=>{
+    const zone=document.createElement('div');zone.className='drop-zone';zone.dataset.def=def;
+    const assigned=Object.keys(matchState.placements).find(k=>matchState.placements[k]===def);
+    if(assigned){zone.classList.add('filled');zone.innerHTML=`<span class="placed-label">${assigned}</span>${def}<button class="remove-placement" onclick="removePlacement('${assigned.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">✕</button>`}
+    else{zone.textContent=def;zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));zone.addEventListener('drop',()=>{zone.classList.remove('drag-over');if(!dragItem)return;const ex=Object.keys(matchState.placements).find(k=>matchState.placements[k]===def);if(ex)delete matchState.placements[ex];matchState.placements[dragItem]=def;renderMatchingUI()})}
+    dc.appendChild(zone);
+  });
+}
+function removePlacement(term){delete matchState.placements[term];renderMatchingUI();document.getElementById('matching-result').style.display='none'}
+function checkMatching(){
+  let correct=0;matchState.pairs.forEach(p=>{if(matchState.placements[p.term]===p.def)correct++});
+  const total=matchState.pairs.length;const placed=Object.keys(matchState.placements).length;
+  const result=document.getElementById('matching-result');result.style.display='block';
+  if(placed<total){result.style.cssText='background:var(--amber-bg);color:var(--amber);display:block;font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)';result.textContent=`Noch ${total-placed} Begriff(e) nicht platziert.`;return}
+  const pct=Math.round(correct/total*100);
+  result.style.cssText=`background:${pct===100?'var(--green-bg)':pct>=50?'var(--amber-bg)':'var(--red-bg)'};color:${pct===100?'var(--green)':pct>=50?'var(--amber)':'var(--red)'};display:block;font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)`;
+  result.textContent=`${correct} von ${total} richtig (${pct}%)${pct===100?' — Perfekt! 🎉':''}`;
+  if(pct===100)launchConfetti();
+}
+function resetMatching(){initMatching()}
+
+function initFitb(){
+  const container=document.getElementById('fitb-container');container.innerHTML='';
+  fitbData.forEach((s,i)=>{
+    const div=document.createElement('div');div.className='fitb-block';
+    if(s.blank2!==undefined){
+      div.innerHTML=`<span>${s.before}</span><input type="text" class="fitb-input" id="fitb-${i}a" placeholder="?" autocomplete="off"/><span>${s.after}</span><input type="text" class="fitb-input" id="fitb-${i}b" placeholder="?" autocomplete="off"/><span>${s.after2}</span>`;
+    } else {
+      div.innerHTML=`<span>${s.before}</span><input type="text" class="fitb-input" id="fitb-${i}" placeholder="?" autocomplete="off"/><span>${s.after}</span>`;
+    }
+    container.appendChild(div);
+  });
+}
+function checkFitb(){
+  fitbData.forEach((s,i)=>{
+    if(s.blank2!==undefined){
+      const inpA=document.getElementById('fitb-'+i+'a');const inpB=document.getElementById('fitb-'+i+'b');
+      if(inpA){const v=inpA.value.trim().toLowerCase();inpA.classList.remove('correct','wrong');inpA.classList.add(s.answers.some(a=>v===a.toLowerCase())?'correct':'wrong')}
+      if(inpB){const v=inpB.value.trim().toLowerCase();inpB.classList.remove('correct','wrong');inpB.classList.add((s.answers2||[]).some(a=>v===a.toLowerCase())?'correct':'wrong')}
+    } else {
+      const inp=document.getElementById('fitb-'+i);if(!inp)return;
+      const v=inp.value.trim().toLowerCase();
+      inp.classList.remove('correct','wrong');inp.classList.add(s.answers.some(a=>v===a.toLowerCase()||a.toLowerCase().includes(v))?'correct':'wrong');
+    }
+  });
+}
+function showFitbAnswers(){
+  fitbData.forEach((s,i)=>{
+    if(s.blank2!==undefined){
+      const inpA=document.getElementById('fitb-'+i+'a');const inpB=document.getElementById('fitb-'+i+'b');
+      if(inpA){inpA.value=s.blank;inpA.classList.remove('wrong');inpA.classList.add('correct')}
+      if(inpB){inpB.value=s.blank2;inpB.classList.remove('wrong');inpB.classList.add('correct')}
+    } else {
+      const inp=document.getElementById('fitb-'+i);if(inp){inp.value=s.blank;inp.classList.remove('wrong');inp.classList.add('correct')}
+    }
+  });
+}
+function resetFitb(){
+  fitbData.forEach((s,i)=>{
+    if(s.blank2!==undefined){
+      ['a','b'].forEach(x=>{const inp=document.getElementById('fitb-'+i+x);if(inp){inp.value='';inp.classList.remove('correct','wrong')}});
+    } else {
+      const inp=document.getElementById('fitb-'+i);if(inp){inp.value='';inp.classList.remove('correct','wrong')}
+    }
+  });
+}
+
+function setDifficulty(diff,btn){quizDifficulty=diff;document.querySelectorAll('.diff-btn').forEach(b=>b.className='diff-btn');btn.classList.add('active-'+diff)}
+function startQuiz(){
+  const pool=shuffle([...allQuizQuestions[quizDifficulty]]);quizQuestions=pool.slice(0,Math.min(pool.length,15));
+  quizIndex=0;quizScore=0;
+  document.getElementById('quiz-setup').style.display='none';document.getElementById('quiz-run').style.display='block';document.getElementById('quiz-result').style.display='none';
+  document.getElementById('q-total').textContent=quizQuestions.length;renderQuestion();
+}
+function renderQuestion(){
+  const q=quizQuestions[quizIndex];
+  document.getElementById('q-num').textContent=quizIndex+1;
+  document.getElementById('q-label').textContent=`Frage ${quizIndex+1} — ${q.topic}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-explain').className='quiz-explain';
+  document.getElementById('quiz-next-btn').style.display='none';
+  document.getElementById('quiz-prog-bar').style.width=(quizIndex/quizQuestions.length*100)+'%';
+  const opts=document.getElementById('q-options');opts.innerHTML='';
+  const letters=['A','B','C','D'];
+  const shuffledOpts=shuffle(q.opts.map((t,i)=>({text:t,isCorrect:i===q.correct})));
+  shuffledOpts.forEach((opt,i)=>{
+    const btn=document.createElement('button');btn.className='quiz-option';
+    btn.innerHTML=`<span class="quiz-opt-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick=()=>{
+      opts.querySelectorAll('.quiz-option').forEach(b=>b.onclick=null);
+      if(opt.isCorrect){btn.classList.add('correct');quizScore++}
+      else{btn.classList.add('wrong');shuffledOpts.forEach((o,j)=>{if(o.isCorrect)opts.children[j]?.classList.add('reveal-correct')})}
+      document.getElementById('q-explain').textContent=q.explain;document.getElementById('q-explain').classList.add('visible');
+      document.getElementById('quiz-next-btn').style.display='inline-flex';
+    };
+    opts.appendChild(btn);
+  });
+}
+function nextQuestion(){quizIndex++;quizIndex>=quizQuestions.length?endQuiz():renderQuestion()}
+function endQuiz(){
+  document.getElementById('quiz-run').style.display='none';document.getElementById('quiz-result').style.display='block';
+  const pct=quizScore/quizQuestions.length;const grade=calcGrade(pct);
+  const ring=document.getElementById('result-ring');ring.className='quiz-score-ring '+(pct>=0.75?'good':pct>=0.5?'ok':'low');
+  document.getElementById('result-score').textContent=`${quizScore}/${quizQuestions.length}`;
+  document.getElementById('result-grade').textContent=`Note: ~${grade}`;
+  document.getElementById('result-sub').textContent=pct>=0.8?'Ausgezeichnet! 🌟':pct>=0.6?'Gut — noch etwas üben!':'Mehr Wiederholung empfohlen.';
+  quizHistory.unshift({score:quizScore,total:quizQuestions.length,diff:quizDifficulty,grade,date:new Date().toLocaleDateString('de-CH')});
+  quizHistory=quizHistory.slice(0,5);localStorage.setItem('oeko_quiz_history',JSON.stringify(quizHistory));
+  if(pct>=0.7)launchConfetti();
+}
+function showQuizSetup(){document.getElementById('quiz-setup').style.display='block';document.getElementById('quiz-run').style.display='none';document.getElementById('quiz-result').style.display='none';renderQuizHistory()}
+function abortQuiz(){showQuizSetup()}
+function renderQuizHistory(){
+  const list=document.getElementById('history-list');if(!list)return;
+  if(!quizHistory.length){list.innerHTML='<div class="empty-state">Noch keine Versuche.</div>';return}
+  list.innerHTML='';
+  quizHistory.forEach(h=>{const pct=h.score/h.total;const cls=pct>=0.75?'good':pct>=0.5?'ok':'low';const diff={easy:'Leicht',medium:'Mittel',hard:'Schwer'}[h.diff]||h.diff;const div=document.createElement('div');div.className='history-item';div.innerHTML=`<span class="history-score-pill ${cls}">${h.score}/${h.total}</span><span>Note ~${h.grade}</span><span style="margin-left:auto;color:var(--text3)">${diff} · ${h.date}</span>`;list.appendChild(div)});
+}
+
+function startExam(){
+  examList=shuffle([...examQuestionsData]).slice(0,15);examIndex=0;
+  examUserAnswers=new Array(examList.length).fill(null);examSeconds=900;
+  document.getElementById('exam-setup-view').style.display='none';
+  document.getElementById('exam-run-view').style.display='block';
+  document.getElementById('exam-result-view').style.display='none';
+  document.getElementById('exam-q-total').textContent=examList.length;
+  startExamTimer();renderExamQuestion();
+}
+function startExamTimer(){
+  if(examTimer)clearInterval(examTimer);
+  examTimer=setInterval(()=>{
+    examSeconds--;
+    const m=Math.floor(examSeconds/60).toString().padStart(2,'0');const s=(examSeconds%60).toString().padStart(2,'0');
+    const el=document.getElementById('exam-timer');
+    if(el){el.textContent=`${m}:${s}`;if(examSeconds<=60)el.classList.add('urgent')}
+    if(examSeconds<=0){clearInterval(examTimer);endExam()}
+  },1000);
+}
+function renderExamQuestion(){
+  const q=examList[examIndex];
+  document.getElementById('exam-q-num').textContent=examIndex+1;
+  document.getElementById('exam-q-label').textContent=`Aufgabe ${examIndex+1} von ${examList.length} — ${q.topic}`;
+  document.getElementById('exam-q-text').textContent=q.q;
+  document.getElementById('exam-prog-bar').style.width=(examIndex/examList.length*100)+'%';
+  document.getElementById('exam-next-btn').style.display='none';
+  const optsEl=document.getElementById('exam-q-options');optsEl.innerHTML='';
+  const letters=['A','B','C','D'];
+  const shuffledOpts=shuffle(q.opts.map((t,i)=>({text:t,isCorrect:i===q.correct})));
+  shuffledOpts.forEach((opt,i)=>{
+    const btn=document.createElement('button');btn.className='quiz-option';
+    btn.innerHTML=`<span class="quiz-opt-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick=()=>{optsEl.querySelectorAll('.quiz-option').forEach(b=>b.classList.remove('selected-exam'));btn.classList.add('selected-exam');examUserAnswers[examIndex]={selected:opt.text,isCorrect:opt.isCorrect,correctText:q.opts[q.correct]};document.getElementById('exam-next-btn').style.display='inline-flex'};
+    optsEl.appendChild(btn);
+  });
+}
+function nextExamQuestion(){examIndex++;if(examIndex>=examList.length)endExam();else renderExamQuestion()}
+function endExam(){
+  clearInterval(examTimer);
+  document.getElementById('exam-run-view').style.display='none';document.getElementById('exam-result-view').style.display='block';
+  let correct=0;const corrections=[];
+  examList.forEach((q,i)=>{
+    const ua=examUserAnswers[i];const wasCorrect=ua?.isCorrect||false;
+    if(wasCorrect)correct++;
+    corrections.push({q,wasCorrect,yourText:ua?.selected||'Keine Antwort',correctText:ua?.correctText||q.opts[q.correct]});
+  });
+  const pct=correct/examList.length;const grade=calcGrade(pct);
+  const ring=document.getElementById('exam-result-ring');ring.className='quiz-score-ring '+(pct>=0.75?'good':pct>=0.5?'ok':'low');
+  document.getElementById('exam-result-score').textContent=`${correct}/${examList.length}`;
+  document.getElementById('exam-result-grade').textContent=`Geschätzte Note: ~${grade}`;
+  document.getElementById('exam-result-sub').textContent=pct>=0.8?'Sehr gut! 🌟':pct>=0.6?'Auf dem richtigen Weg!':'Zusammenfassungen nochmals lesen.';
+  const corrList=document.getElementById('exam-correction-list');corrList.innerHTML='';
+  corrections.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='exam-correction-item '+(item.wasCorrect?'correct-item':'wrong-item');
+    div.innerHTML=`<div class="correction-q-text">${i+1}. ${item.q.q}</div><div class="correction-your ${item.wasCorrect?'was-correct':'was-wrong'}">${item.wasCorrect?'✓':'✗'} Deine Antwort: <strong>${item.yourText}</strong></div>${!item.wasCorrect?`<div class="correction-answer">✓ Richtige Antwort: <strong>${item.correctText}</strong></div>`:''}<div class="correction-explain">${item.q.explain||''}</div>`;
+    corrList.appendChild(div);
+  });
+  if(pct>=0.7)launchConfetti();
+}
+function resetExam(){
+  clearInterval(examTimer);
+  document.getElementById('exam-setup-view').style.display='block';
+  document.getElementById('exam-run-view').style.display='none';
+  document.getElementById('exam-result-view').style.display='none';
+  const t=document.getElementById('exam-timer');if(t){t.textContent='15:00';t.classList.remove('urgent')}
+}
+
+function renderGlossary(filter=''){
+  const grid=document.getElementById('glossary-grid');grid.innerHTML='';
+  const catColorMap={accent:'var(--accent-bg)',red:'var(--red-bg)',blue:'var(--blue-bg)',green:'var(--green-bg)',amber:'var(--amber-bg)',purple:'var(--purple-bg)'};
+  const catTextMap={accent:'var(--accent)',red:'var(--red)',blue:'var(--blue)',green:'var(--green)',amber:'var(--amber)',purple:'var(--purple)'};
+  const filtered=glossaryData.filter(g=>!filter||g.term.toLowerCase().includes(filter.toLowerCase())||g.def.toLowerCase().includes(filter.toLowerCase()));
+  filtered.forEach(g=>{
+    const card=document.createElement('div');card.className='glossary-card';
+    card.innerHTML=`<div class="glossary-term">${g.term}</div><div class="glossary-def">${g.def}</div><span class="glossary-tag" style="background:${catColorMap[g.catColor]||'var(--bg2)'};color:${catTextMap[g.catColor]||'var(--text2)'}">${g.cat}</span>`;
+    grid.appendChild(card);
+  });
+  if(!filtered.length)grid.innerHTML='<div class="empty-state" style="grid-column:1/-1">Kein Eintrag gefunden.</div>';
+}
+function filterGlossary(val){renderGlossary(val)}
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function calcGrade(pct){if(pct>=0.92)return'6.0';if(pct>=0.83)return'5.5';if(pct>=0.75)return'5.0';if(pct>=0.65)return'4.5';if(pct>=0.55)return'4.0';if(pct>=0.44)return'3.5';return'3.0'}
+function launchConfetti(){const colors=['#2d6a4f','#1d4e89','#92400e','#5b21b6','#b5153b'];for(let i=0;i<60;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px`;document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}}
+</script>
+</body>
+</html>
